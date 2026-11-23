@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تحميل ملف</title>
+<style>
+  body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#F4F6FA;color:#16202E;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(19,41,75,.12);padding:28px 22px;max-width:420px;width:100%;text-align:center;border-top:6px solid #13294B}
+  h1{font-size:20px;margin:0 0 6px;color:#13294B}
+  .name{font-size:17px;font-weight:700;word-break:break-all;margin:14px 0 4px}
+  .size{color:#6B7586;font-size:14px}
+  button{margin-top:20px;width:100%;border:0;border-radius:12px;background:#13294B;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:15px;cursor:pointer}
+  button:disabled{opacity:.6}
+  .bar{height:8px;background:#E3E7EE;border-radius:9px;margin-top:16px;overflow:hidden;display:none}
+  .bar i{display:block;height:100%;width:0;background:#C8102E;transition:width .2s}
+  .msg{margin-top:12px;font-size:14px;color:#6B7586;min-height:20px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>📎 ملف مرفق</h1>
+  <div class="name" id="name">…</div>
+  <div class="size" id="size"></div>
+  <button id="go" disabled>⬇️ تحميل</button>
+  <div class="bar" id="bar"><i id="fill"></i></div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const k = new URLSearchParams(location.search).get("k") || "";
+  let info = null;
+  fetch("/api/pubinfo?k=" + encodeURIComponent(k)).then((r) => r.json().then((j) => ({ ok: r.ok, j }))).then(({ ok, j }) => {
+    if (!ok) { $("name").textContent = j.error || "الرابط مش صحيح"; return; }
+    info = j;
+    $("name").textContent = j.name;
+    $("size").textContent = (j.size / 1048576).toFixed(1) + " ميجا";
+    $("go").disabled = false;
+  }).catch(() => { $("name").textContent = "مفيش اتصال"; });
+  $("go").onclick = async () => {
+    $("go").disabled = true; $("bar").style.display = "block";
+    try {
+      const parts = [];
+      for (let i = 0; i < info.n; i++) {
+        $("msg").textContent = `جاري التحميل… ${i + 1} من ${info.n}`;
+        const r = await fetch(`/api/pub?k=${encodeURIComponent(k)}&i=${i}`);
+        if (!r.ok) throw new Error();
+        parts.push(await r.blob());
+        $("fill").style.width = ((i + 1) / info.n) * 100 + "%";
+      }
+      const url = URL.createObjectURL(new Blob(parts, { type: info.type || "application/octet-stream" }));
+      const a = document.createElement("a"); a.href = url; a.download = info.name; document.body.appendChild(a); a.click(); a.remove();
+      $("msg").textContent = "✅ اتحمّل";
+    } catch { $("msg").textContent = "⚠️ التحميل وقف، جرّب تاني"; }
+    $("go").disabled = false;
+  };
+}
+</script>
+</body>
+</html>

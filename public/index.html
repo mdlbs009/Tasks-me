@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13294B">
+<title>المهام</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+  :root{
+    --navy:#13294B; --navy2:#1E3A66; --red:#C8102E; --bg:#F4F6FA; --card:#fff;
+    --ink:#16202E; --muted:#6B7586; --line:#E3E7EE; --green:#14804A; --amber:#B86E00; --wa:#1FA855; --mail:#2B5FB8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px}
+  header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 64px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;left:-40px;top:-40px;width:120px;height:120px;background:var(--red);transform:rotate(45deg)}
+  header h1{margin:0;font-size:24px;position:relative;z-index:1}
+  header .sub{opacity:.75;font-size:14px;margin-top:4px;position:relative;z-index:1}
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px 120px}
+  .composer{background:var(--card);border-radius:18px;box-shadow:0 6px 24px rgba(19,41,75,.12);padding:16px;margin-top:-48px;position:relative;z-index:2}
+  .kinds{display:flex;gap:6px;background:#EEF1F6;border-radius:12px;padding:4px;margin-bottom:14px}
+  .kind{flex:1;border:0;background:none;border-radius:9px;padding:10px 4px;font:inherit;font-size:14px;font-weight:700;color:var(--muted)}
+  .kind.on{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .kind[data-k=email].on{color:var(--mail)} .kind[data-k=whatsapp].on{color:var(--wa)}
+  .micRow{display:flex;align-items:center;gap:14px}
+  #mic{flex:none;width:72px;height:72px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:32px;box-shadow:0 6px 16px rgba(200,16,46,.35);cursor:pointer}
+  #mic.on{animation:pulse 1.1s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}70%{box-shadow:0 0 0 18px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+  .micHint{color:var(--muted);font-size:14px;line-height:1.5}
+  .micHint b{color:var(--ink)}
+  textarea,.inp{width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#FAFBFD}
+  textarea{resize:none;min-height:64px}
+  textarea:focus,input:focus{outline:none;border-color:var(--navy2)}
+  .fieldLbl{font-size:13px;color:var(--muted);margin-top:12px;display:block}
+  .fieldLbl+.inp,.fieldLbl+textarea{margin-top:4px}
+  .ltr{direction:ltr;text-align:right}
+  .extra{border-top:1px dashed var(--line);margin-top:14px;padding-top:2px}
+  .pickBtn{width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;font:inherit;font-size:16px;font-weight:700;background:#E8F6EE;color:var(--wa);cursor:pointer}
+  .pickBtn.mail{background:#E9F0FB;color:var(--mail)}
+  .pickList{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .pickList button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px;font:inherit;font-size:16px;text-align:start;direction:ltr}
+  .modes{display:flex;gap:6px;margin-top:12px}
+  .mode{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 4px;font:inherit;font-size:15px;font-weight:700;color:var(--muted)}
+  .mode.on{border-color:var(--wa);background:#E8F6EE;color:var(--wa)}
+  .voiceBox{margin-top:10px;background:#F6F8FB;border-radius:14px;padding:14px;text-align:center}
+  #recBtn{width:74px;height:74px;border-radius:50%;border:0;background:var(--wa);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 6px 16px rgba(31,168,85,.35)}
+  #recBtn.on{background:var(--red);animation:pulse 1.1s infinite}
+  .recTime{font-size:22px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums;direction:ltr}
+  .recHint{font-size:13px;color:var(--muted);margin-top:4px}
+  .voiceBox audio{width:100%;margin-top:10px}
+  .fileList{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .fileItem{display:flex;align-items:center;gap:8px;background:#F6F8FB;border-radius:10px;padding:8px 10px;font-size:14px}
+  .fileItem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fileItem small{color:var(--muted);flex:none}
+  .fileItem button{border:0;background:none;color:var(--red);font-size:17px;cursor:pointer;flex:none}
+  .fileHint{font-size:12px;color:var(--muted)}
+  .fileRow{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .fileBtn{border:1.5px dashed var(--navy2);color:var(--navy);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;background:#F7F9FD}
+  .fileName{font-size:14px;color:var(--ink);word-break:break-all}
+  .fileName button{border:0;background:none;color:var(--red);font-size:16px;cursor:pointer}
+  .whenRow{display:flex;gap:8px;align-items:center;margin-top:12px}
+  .whenRow label{font-size:14px;color:var(--muted);flex:none}
+  input[type=datetime-local]{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#FAFBFD;min-width:0}
+  .parsed{font-size:14px;color:var(--green);margin-top:8px;min-height:20px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--navy);cursor:pointer}
+  .save{width:100%;margin-top:12px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:14px;cursor:pointer}
+  .save:disabled{opacity:.5}
+  .cancelEdit{display:none;width:100%;margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:inherit;font-size:15px}
+  .banner{background:#FFF4E0;border:1px solid #F3D49B;color:#6A4300;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px;display:flex;gap:10px;align-items:center}
+  .banner button{flex:none;border:0;background:var(--amber);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;font-weight:700}
+  .tabs{display:flex;gap:4px;margin:18px 0 10px;background:#E6EAF1;border-radius:14px;padding:4px}
+  .tab{flex:1;border:0;background:none;border-radius:10px;padding:10px 2px;font:inherit;font-size:13px;color:var(--muted);font-weight:600}
+  .tab.on{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .tab .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--line);font-size:12px;margin-inline-start:3px;padding:1px 6px}
+  .tab.on .n{background:var(--navy);color:#fff}
+  .task{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border-inline-start:5px solid var(--navy2);box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .task.late{border-color:var(--red)}
+  .task.done{border-color:var(--green);opacity:.85}
+  .task.notdone{border-color:var(--amber)}
+  .task .txt{font-size:16px;line-height:1.5;word-break:break-word}
+  .task.done .txt{text-decoration:line-through;color:var(--muted)}
+  .task .meta{font-size:13px;color:var(--muted);margin-top:6px}
+  .task.late .meta{color:var(--red);font-weight:600}
+  .task .to{font-size:14px;margin-top:6px;color:var(--ink);word-break:break-word}
+  .task .to .k{font-weight:700}
+  .task .to .k.email{color:var(--mail)} .task .to .k.whatsapp{color:var(--wa)}
+  .task .res{font-size:13px;margin-top:4px;color:var(--muted)}
+  .st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-inline-end:4px;color:#fff;background:var(--navy2)}
+  .st-done{background:var(--green)} .st-notdone{background:var(--amber)} .st-late{background:var(--red)}
+  .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .acts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .acts .ok{background:var(--green);border-color:var(--green);color:#fff}
+  .acts .no{background:#fff;border-color:var(--amber);color:var(--amber)}
+  .acts .wa{background:var(--wa);border-color:var(--wa);color:#fff}
+  .acts .del{margin-inline-start:auto;color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:15px}
+  details.settings{margin-top:24px;background:#fff;border-radius:14px;padding:12px 14px}
+  details.settings summary{font-weight:700;color:var(--navy);cursor:pointer}
+  .settings p{font-size:14px;color:var(--muted);line-height:1.6}
+  .settings .row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+  .settings button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px}
+  .settings input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit;font-size:13px;direction:ltr}
+  code{direction:ltr;display:inline-block;background:#F0F2F6;padding:2px 6px;border-radius:6px;font-size:12px;word-break:break-all}
+  .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  .modalBg{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;align-items:flex-end;justify-content:center;z-index:40}
+  .modalBg.show{display:flex}
+  .modal{background:#fff;width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+  .modal h2{margin:0 0 6px;font-size:18px;color:var(--red)}
+  .modal h2.wa{color:var(--wa)}
+  .modal .mtxt{font-size:19px;line-height:1.5;margin:8px 0 4px;font-weight:600}
+  .modal .mmeta{color:var(--muted);font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .modal .msgBox{background:#ECF8F0;border-radius:12px;padding:12px;margin-top:10px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .modal .sendWa{display:block;text-align:center;text-decoration:none;margin-top:16px;border:0;border-radius:14px;padding:16px;font:inherit;font-size:18px;font-weight:700;color:#fff;background:var(--wa);width:100%}
+  .modal .hint{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  .modal .big{display:flex;gap:10px;margin-top:14px}
+  .modal .big button{flex:1;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:700;color:#fff}
+  .modal .b-ok{background:var(--green)} .modal .b-no{background:var(--amber)}
+  .modal .small{display:flex;gap:8px;margin-top:10px}
+  .modal .small button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:inherit;font-size:14px}
+  #installBtn{display:none}
+  /* bottom navigation */
+  .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 10px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+  .nav button{flex:1;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .nav button span{font-size:22px}
+  .nav button.on{color:var(--navy);background:#EEF2F8}
+  .wrap{padding-bottom:140px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* invoices */
+  .invBtns{display:flex;gap:10px}
+  .invBtns label{flex:1;text-align:center;border-radius:14px;padding:18px 8px;font-size:17px;font-weight:700;cursor:pointer}
+  .invCam{background:var(--red);color:#fff;box-shadow:0 6px 16px rgba(200,16,46,.3)}
+  .invGal{background:#EEF2F8;color:var(--navy)}
+  .invHint{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+  .qItem{margin-top:12px;background:#FFF8E6;border-radius:10px;padding:10px 12px;font-size:14px}
+  .qItem.err{background:#FDECEE;color:var(--red)}
+  .note{background:#FFF4E0;border:1px solid #F3D49B;color:#6A4300;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.6}
+  .search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#fff;margin-bottom:10px}
+  .invCount{font-size:13px;color:var(--muted);margin:0 4px 8px}
+  #invCompanies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  #invCompanies .empty{grid-column:1/-1}
+  .sel{appearance:auto;-webkit-appearance:menulist;font-size:16px}
+  .pickRow{display:flex;gap:8px;align-items:center}
+  .pickRow .sel{flex:1;min-width:0}
+  .miniMic{flex:none;width:50px;height:50px;margin-top:4px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:22px;cursor:pointer}
+  .miniMic.on{animation:pulse 1.1s infinite}
+  #ctrList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  #ctrList .empty{grid-column:1/-1}
+  .coCard.ctr{border-top-color:var(--red)}
+  .siteChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .siteChips button{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+  .siteChips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .secHead{display:flex;align-items:center;gap:8px;margin:20px 2px 10px}
+  .secHead h3{flex:1;margin:0;font-size:18px;color:var(--navy)}
+  .coCard.zero{opacity:.6}
+  .coCard.warn{border-top-color:var(--amber);background:#FFFAF0}
+  .coCard{background:#fff;border:0;border-radius:14px;padding:14px;text-align:start;font:inherit;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:4px solid var(--navy2);cursor:pointer}
+  .coName{font-weight:700;font-size:15px;line-height:1.4;word-break:break-word}
+  .coStats{font-size:13px;color:var(--ink);margin-top:6px}
+  .coLast{font-size:12px;color:var(--muted);margin-top:4px}
+  .detHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .detHead h2{flex:1;font-size:19px;margin:0;color:var(--navy);word-break:break-word}
+  .smallBtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+  .stats div{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .stats b{display:block;font-size:16px;color:var(--navy)}
+  .stats span{font-size:12px;color:var(--muted)}
+  .detTools{display:flex;gap:8px;margin-bottom:10px}
+  .detTools select{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px;font:inherit;background:#fff;min-width:0}
+  .invRow{display:flex;gap:10px;align-items:center;width:100%;background:#fff;border:0;border-radius:12px;padding:12px 14px;margin-bottom:8px;font:inherit;text-align:start;box-shadow:0 1px 3px rgba(0,0,0,.05);cursor:pointer}
+  .invMain{flex:1;min-width:0}
+  .invWho{font-weight:700;font-size:15px;word-break:break-word}
+  .invSub{font-size:12px;color:var(--muted);margin-top:3px}
+  .invAmt{font-weight:700;font-size:15px;color:var(--navy);flex:none}
+  .sheetImg{width:100%;max-height:260px;object-fit:contain;background:#EEF1F6;border-radius:12px;cursor:zoom-in}
+  .sheetImg.zoom{max-height:none}
+  .payBtn{flex:1;border:0;border-radius:12px;padding:12px 8px;font:inherit;font-size:15px;font-weight:700;background:#FFF1DC;color:#8A4B00;text-align:center;cursor:pointer}
+  .payBtn.alt{background:#EEF2F8;color:var(--navy)}
+  .sMic{flex:none;width:62px;height:62px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:26px;cursor:pointer}
+  .sMic.on{animation:pulse 1.1s infinite}
+  .noInvBar{display:flex;align-items:center;gap:10px;margin-top:12px;background:#FFF1DC;border-radius:12px;padding:10px 12px;font-weight:700;color:#8A4B00;font-size:14px}
+  .noInvBar span{flex:1}
+  .noInvBar label{background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--navy)}
+  .linkBar{margin-top:12px;background:#E8F6EE;border:1px solid #BFE6CE;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+  .linkBar button{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;padding:10px;background:var(--green);color:#fff;font:inherit;font-weight:700}
+  .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#FFF1DC;color:#8A4B00;margin-inline-start:4px}
+  .filterRow{margin-bottom:8px}
+  .filterRow button{border:1px solid #F3D49B;background:#FFF8EC;color:#8A4B00;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+  .filterRow button.on{background:#8A4B00;color:#fff}
+  .pdfBox{display:block;text-align:center;text-decoration:none;background:#EEF1F6;border-radius:12px;padding:26px;font-size:18px;font-weight:700;color:var(--navy)}
+  .pdfBox small{font-weight:400;color:var(--muted);font-size:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .readNote{font-size:13px;color:var(--green);margin-top:8px}
+  .dangerBtn{width:100%;margin-top:10px;border:1px solid #F3C4CB;background:#fff;color:var(--red);border-radius:12px;padding:11px;font:inherit;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hTitle">📋 المهام</h1>
+  <div class="sub" id="today"></div>
+</header>
+
+<div class="wrap">
+ <section id="viewTasks">
+  <div class="composer" id="composer">
+    <div class="kinds">
+      <button class="kind on" data-k="reminder">🔔 تذكير</button>
+      <button class="kind" data-k="email">📧 إيميل</button>
+      <button class="kind" data-k="whatsapp">💬 واتساب</button>
+    </div>
+    <div class="micRow">
+      <button id="mic" aria-label="تسجيل بالصوت">🎤</button>
+      <div class="micHint" id="micHint">اضغط على المايك وقول المهمة وميعادها<br><b>مثال:</b> "أروح البلدية يوم الاثنين الساعة ٧ الصبح"</div>
+    </div>
+    <textarea id="text" rows="2" placeholder="أو اكتب المهمة هنا…"></textarea>
+
+    <div class="extra" id="extra" style="display:none">
+      <div id="waName">
+        <label class="fieldLbl" for="toName">اسم الشخص</label>
+        <input class="inp" id="toName" list="namesList" placeholder="مثلاً: أبو أحمد المقاول">
+      </div>
+      <button class="pickBtn" id="pickContact" type="button">👤 اختار من الأسماء</button>
+      <label class="fieldLbl" for="to" id="toLbl">إلى</label>
+      <input class="inp ltr" id="to" list="toList" autocomplete="off">
+      <div id="subjWrap">
+        <label class="fieldLbl" for="subject">الموضوع</label>
+        <input class="inp" id="subject" placeholder="مثلاً: عرض سعر فيلا">
+      </div>
+      <div class="modes" id="waModes">
+        <button class="mode on" data-m="text" type="button">✍️ رسالة كتابة</button>
+        <button class="mode" data-m="voice" type="button">🎙️ رسالة صوتية</button>
+      </div>
+      <div id="bodyWrap">
+        <label class="fieldLbl" for="body">نص الرسالة</label>
+        <textarea id="body" rows="4" placeholder="اكتب الرسالة… (أو سيبها فاضية وهيتبعت نص المهمة)"></textarea>
+      </div>
+      <div class="voiceBox" id="voiceBox" style="display:none">
+        <button id="recBtn" type="button" aria-label="تسجيل">🎙️</button>
+        <div class="recTime" id="recTime">0:00</div>
+        <div class="recHint" id="recHint">دوس وسجّل رسالتك، ودوس تاني لما تخلص</div>
+        <audio id="recPlay" controls style="display:none"></audio>
+        <button class="chip" id="recDel" type="button" style="display:none;margin-top:8px">🗑 امسح وسجّل تاني</button>
+      </div>
+      <div class="fileRow">
+        <label class="fileBtn" for="file">📎 إرفاق ملفات</label>
+        <input type="file" id="file" multiple hidden>
+        <span class="fileHint">أكتر من ملف · لحد 100 ميجا للملف</span>
+      </div>
+      <div class="fileList" id="fileList"></div>
+      <datalist id="toList"></datalist>
+      <datalist id="namesList"></datalist>
+    </div>
+
+    <div class="whenRow">
+      <label for="due">⏰ الميعاد</label>
+      <input type="datetime-local" id="due">
+    </div>
+    <div class="parsed" id="parsed"></div>
+    <div class="chips">
+      <button class="chip" data-q="60">بعد ساعة</button>
+      <button class="chip" data-q="t7">بكرة ٧ ص</button>
+      <button class="chip" data-q="t9">بكرة ٩ ص</button>
+      <button class="chip" data-q="e17">النهارده ٥ م</button>
+    </div>
+    <button class="save" id="save">حفظ المهمة</button>
+    <button class="cancelEdit" id="cancelEdit">إلغاء التعديل</button>
+  </div>
+
+  <div class="banner" id="pushBanner" style="display:none">
+    <span>🔕 التنبيهات مش مفعّلة. فعّلها علشان الموبايل يرن في ميعاد كل مهمة.</span>
+    <button id="enablePush">تفعيل</button>
+  </div>
+  <div class="banner" id="installBanner" style="display:none">
+    <span>📲 ثبّت البرنامج على الموبايل علشان يفتح زي أي تطبيق.</span>
+    <button id="installBtn">تثبيت</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="all">الكل <span class="n" id="n-all">0</span></button>
+    <button class="tab" data-tab="pending">القادمة <span class="n" id="n-pending">0</span></button>
+    <button class="tab" data-tab="notdone">لم تتم <span class="n" id="n-notdone">0</span></button>
+    <button class="tab" data-tab="done">تمت <span class="n" id="n-done">0</span></button>
+  </div>
+  <div id="list"></div>
+ </section>
+
+ <section id="viewInv" style="display:none">
+  <div class="composer">
+    <div class="invBtns">
+      <label class="invCam" for="invCam">📷 صوّر فاتورة</label>
+      <label class="invGal" for="invGal">📁 صورة أو PDF</label>
+    </div>
+    <input id="invCam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="invGal" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
+    <button class="payBtn" id="invPay" style="width:100%;margin-top:10px">🎙️ سجّل دفعة بدون فاتورة</button>
+    <div class="invHint">بيقرأ المورد والمبلغ والتاريخ ورقم الفاتورة لوحده<br>📲 فاتورة جاتلك واتساب؟ دوس عليها مطوّل ← مشاركة ← <b>المهام</b></div>
+    <div class="note" id="invAiNote" style="display:none">🤖 القراءة التلقائية مش متفعّلة لسه — الفواتير هتتحفظ وتملا بياناتها بإيدك لحد ما يتحط مفتاح الذكاء الاصطناعي في إعدادات Netlify.</div>
+    <div id="invQueue"></div>
+  </div>
+  <div class="tabs" id="invModeTabs">
+    <button class="tab on" data-m="cos">🧾 فواتير الشركة</button>
+    <button class="tab" data-m="ctr">👷 المقاولين</button>
+  </div>
+ <div id="cosWrap">
+  <input class="search" id="invSearch" placeholder="🔍 دوّر على مورد أو مقاول أو رقم فاتورة أو موقع">
+  <div class="empty" id="invNoCo" style="display:none">🏢 اكتب اسم شركتك الأول<br><button class="smallBtn" id="invCos" style="margin-top:10px">✏️ اسم الشركة</button></div>
+  <div id="invDetail" style="display:none">
+    <div class="detHead">
+      <h2 id="invCoName"></h2>
+      <button class="smallBtn" id="invRename">✏️ تعديل الاسم</button>
+    </div>
+    <div class="stats" id="invCoStats"></div>
+    <div class="detTools">
+      <select id="invMonth"></select>
+      <button class="smallBtn" id="invExport">⬇️ Excel</button>
+    </div>
+    <div class="detTools">
+      <button class="payBtn" id="invPayCo">🎙️ دفعة بدون فاتورة</button>
+      <label class="payBtn alt" for="invCoCam">📷 فاتورة</label>
+      <input id="invCoCam" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
+    </div>
+    <div class="filterRow" id="invNoInvFilter"></div>
+    <div id="invList"></div>
+  </div>
+ </div>
+ <div id="ctrWrap" style="display:none">
+  <div class="secHead"><h3>👷 اللي اتسلّم للمقاولين</h3><button class="smallBtn" id="ctrPayNew">🎙️ تسليم جديد</button></div>
+  <input class="search" id="ctrSearch" placeholder="🔍 دوّر على مقاول أو فيلا">
+  <div class="stats" id="ctrStats"></div>
+  <div id="ctrList"></div>
+  <div id="ctrDetail" style="display:none">
+    <div class="detHead">
+      <button class="smallBtn" id="ctrBack">→ رجوع</button>
+      <h2 id="ctrName"></h2>
+      <button class="smallBtn" id="ctrExport">⬇️ Excel</button>
+    </div>
+    <div class="stats" id="ctrDStats"></div>
+    <div class="siteChips" id="ctrSites"></div>
+    <div id="ctrRows"></div>
+    <button class="payBtn" id="ctrPay" style="width:100%;margin-top:6px">🎙️ تسليم جديد للمقاول ده</button>
+  </div>
+ </div>
+ </section>
+
+  <details class="settings">
+    <summary>⚙️ الإعدادات</summary>
+    <p>التنبيهات: <b id="pushState">—</b></p>
+    <div class="row">
+      <button id="enablePush2">🔔 تفعيل التنبيهات</button>
+      <button id="testPush">🧪 جرّب تنبيه دلوقتي</button>
+    </div>
+    <p>إرسال الإيميلات: <b id="mailState">—</b></p>
+    <p>رمز حسابك (احتفظ بيه، لو غيّرت الموبايل أو مسحت البيانات حطه هنا ترجع مهامك):<br><code id="uidShow"></code></p>
+    <div class="row">
+      <input id="uidInput" placeholder="الصق رمز الحساب هنا">
+      <button id="uidSet">استرجاع</button>
+    </div>
+  </details>
+</div>
+
+<div class="modalBg" id="modalBg">
+  <div class="modal">
+    <h2 id="mTitle">⏰ جه ميعاد المهمة</h2>
+    <div class="mtxt" id="mText"></div>
+    <div class="mmeta" id="mMeta"></div>
+    <div id="mWa" style="display:none">
+      <div class="msgBox" id="mWaMsg"></div>
+      <a class="sendWa" id="mWaSend" href="#" target="_blank" rel="noopener">📤 افتح الواتساب وابعت</a>
+      <div class="hint" id="mWaHint"></div>
+    </div>
+    <div class="big" id="mBig">
+      <button class="b-ok" id="mDone">✅ تم</button>
+      <button class="b-no" id="mNot">❌ لم يتم</button>
+    </div>
+    <div class="small">
+      <button id="mSnooze">⏳ أجّل ساعة</button>
+      <button id="mClose">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalBg" id="pickBg">
+  <div class="modal">
+    <h2 class="wa" id="pTitle">اختار</h2>
+    <div class="pickList" id="pList"></div>
+    <div class="small"><button id="pCancel">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modalBg" id="sheetBg">
+  <div class="modal">
+    <h2 id="sTitle" style="color:var(--navy)">🧾 الفاتورة</h2>
+    <img class="sheetImg" id="sImg" alt="صورة الفاتورة" style="display:none">
+    <a class="pdfBox" id="sPdf" target="_blank" rel="noopener" style="display:none">📄 فاتورة PDF<br><small>اضغط للفتح</small></a>
+    <div class="invSub" id="sImgMsg"></div>
+    <div class="readNote" id="sReadNote"></div>
+    <div id="sSayWrap" style="display:none">
+      <div class="micRow" style="margin-top:6px">
+        <button id="sMic" type="button" class="sMic">🎙️</button>
+        <div class="micHint">قول التسليم، مثلاً:<br><b>"تم تسليم 10,000 درهم لمقاول الكهرباء فيلا سعيد جابر"</b></div>
+      </div>
+      <textarea id="s_said" rows="2" placeholder="أو اكتبها هنا…"></textarea>
+    </div>
+    <div class="noInvBar" id="sNoInv" style="display:none">
+      <span>⚠️ بدون فاتورة</span>
+      <label for="sAttach">📎 إرفاق الفاتورة دلوقتي</label>
+      <input type="file" id="sAttach" accept="image/*,application/pdf,.pdf" hidden>
+    </div>
+    <div class="linkBar" id="sLink" style="display:none"></div>
+    <div style="display:none"><select id="s_buyerSel"></select><input id="s_buyer"></div>
+    <label class="fieldLbl" for="s_vendorSel" id="sVendorLbl">🏪 المورد (اللي باع)</label>
+    <div class="pickRow">
+      <select class="inp sel" id="s_vendorSel"></select>
+      <button type="button" class="miniMic" id="vMic" aria-label="قول الاسم">🎙️</button>
+    </div>
+    <input class="inp" id="s_vendor" placeholder="اكتب الاسم الجديد" style="display:none">
+    <div class="grid2">
+      <div><label class="fieldLbl" for="s_date">التاريخ</label><input class="inp" id="s_date" type="date"></div>
+      <div><label class="fieldLbl" for="s_number">رقم الفاتورة</label><input class="inp ltr" id="s_number"></div>
+      <div><label class="fieldLbl" for="s_total" id="sTotalLbl">الإجمالي (درهم)</label><input class="inp ltr" id="s_total" inputmode="decimal"></div>
+      <div><label class="fieldLbl" for="s_vat">الضريبة</label><input class="inp ltr" id="s_vat" inputmode="decimal"></div>
+    </div>
+    <label class="fieldLbl" for="s_site">📍 الموقع / المشروع (اختياري)</label>
+    <input class="inp" id="s_site" list="siteList" placeholder="مثلاً: فيلا سعيد جابر">
+    <label class="fieldLbl" for="s_summary">الوصف</label>
+    <input class="inp" id="s_summary" placeholder="مثلاً: حديد وأسمنت">
+    <label class="fieldLbl" for="s_notes">ملاحظات</label>
+    <input class="inp" id="s_notes">
+    <datalist id="siteList2"></datalist><datalist id="siteList"></datalist>
+    <button class="save" id="sSave">💾 حفظ الفاتورة</button>
+    <div class="small"><button id="sCancel">إلغاء</button></div>
+    <button class="dangerBtn" id="sDelete">🗑 مسح الفاتورة</button>
+  </div>
+</div>
+
+<div class="modalBg" id="cosBg">
+  <div class="modal">
+    <h2 style="color:var(--navy)" id="cosTitle">🏢 اسم شركتك إيه؟</h2>
+    <div class="invSub" id="cosDesc"></div>
+    <input class="inp" id="cosIn" placeholder="مثلاً: ستركتشر كونسبت للمقاولات والصيانة العامة">
+    <button class="save" id="cosSave">✅ ثبّت الاسم</button>
+    <div class="small"><button id="cosCancel">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modalBg" id="renameBg">
+  <div class="modal">
+    <h2 style="color:var(--navy)">✏️ تغيير الاسم أو الدمج</h2>
+    <div class="invSub">لو اخترت اسم شركة موجودة، الفواتير هتتدمج معاها، والبرنامج هيفتكر ده في الفواتير الجاية.</div>
+    <input class="inp" id="renameIn" list="renameList">
+    <datalist id="renameList"></datalist>
+    <button class="save" id="renameOk">حفظ</button>
+    <div class="small"><button id="renameCancel">إلغاء</button></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="on" data-v="tasks"><span>📋</span>المهام</button>
+  <button data-v="inv"><span>🧾</span>الفواتير</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="/parse.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const API = "/api";
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+  // ---------- account id ----------
+  let uid = LS.get("uid2", null) || (() => { try { return localStorage.getItem("uid"); } catch { return null; } })();
+  if (!uid) uid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^a-zA-Z0-9-]/g, "");
+  LS.set("uid2", uid);
+  $("uidShow").textContent = uid;
+
+  let tasks = LS.get("tasks_cache", []);
+  let tab = "all";
+  let kind = "reminder";
+  let manualDue = false;
+  let editing = null;   // task being edited
+  let pickedFiles = [];  // new File objects chosen in composer ({file, voice})
+  let keptFiles = [];    // already-uploaded file metas when editing
+  let waMode = "text";
+  const MAX_MB = 100, CHUNK = 4 * 1024 * 1024;
+
+  // ---------- helpers ----------
+  const fmt = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  $("today").textContent = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  const toLocalInput = (d) => { const z = new Date(+new Date(d) - new Date(d).getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
+  const fromLocalInput = (v) => (v ? new Date(v).getTime() : NaN);
+  let toastT;
+  function toast(msg, ms = 2600) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function rel(ms) {
+    const diff = ms - Date.now(), a = Math.abs(diff), m = Math.round(a / 60000);
+    let s = m < 60 ? `${m} دقيقة` : m < 1440 ? `${Math.round(m / 60)} ساعة` : `${Math.round(m / 1440)} يوم`;
+    return diff >= 0 ? `بعد ${s}` : `متأخرة ${s}`;
+  }
+  const kb = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + " ميجا" : Math.max(1, Math.round(n / 1024)) + " ك.ب");
+  // UAE / Egypt / international number -> digits with country code
+  function normPhone(v) {
+    let d = String(v || "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (/^05\d{8}$/.test(d)) d = "971" + d.slice(1);
+    else if (/^5\d{8}$/.test(d)) d = "971" + d;
+    else if (/^01\d{9}$/.test(d)) d = "20" + d.slice(1);
+    return d;
+  }
+  async function post(path, body) {
+    const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ uid, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
+  // Uploads in 4 MB pieces (Netlify accepts max 6 MB per request), so files up to 100 MB work.
+  async function uploadFile(f, voice, onProg) {
+    if (f.size > MAX_MB * 1048576) throw new Error(`${f.name} أكبر من ${MAX_MB} ميجا`);
+    const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const n = Math.max(1, Math.ceil(f.size / CHUNK));
+    let meta = null;
+    for (let i = 0; i < n; i++) {
+      const q = new URLSearchParams({ uid, id, i, n, size: f.size, name: f.name, type: f.type || "application/octet-stream", voice: voice ? "1" : "0" });
+      let tries = 0, r, j;
+      while (true) {
+        try {
+          r = await fetch(`${API}/upload?${q}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: f.slice(i * CHUNK, (i + 1) * CHUNK) });
+          j = await r.json().catch(() => ({}));
+          if (r.ok) break;
+          throw new Error(j.error || "upload " + r.status);
+        } catch (e) { if (++tries >= 3 || (r && r.status < 500 && r.status >= 400)) throw e; await new Promise((ok) => setTimeout(ok, 1500)); }
+      }
+      if (j.file) meta = j.file;
+      onProg && onProg((i + 1) / n);
+    }
+    return meta;
+  }
+  async function downloadFile(meta, onProg) {
+    const info = await (await fetch(`${API}/fileinfo?uid=${encodeURIComponent(uid)}&id=${encodeURIComponent(meta.id)}`)).json();
+    if (!info.n) throw new Error(info.error || "missing");
+    const parts = [];
+    for (let i = 0; i < info.n; i++) {
+      const r = await fetch(`${API}/file?uid=${encodeURIComponent(uid)}&id=${encodeURIComponent(meta.id)}&i=${i}`);
+      if (!r.ok) throw new Error("download");
+      parts.push(await r.blob());
+      onProg && onProg((i + 1) / info.n);
+    }
+    return new File(parts, meta.name, { type: meta.type || info.type || "application/octet-stream" });
+  }
+  const filesOf = (t) => (Array.isArray(t.files) ? t.files : t.file ? [t.file] : []);
+  const cache = () => LS.set("tasks_cache", tasks);
+
+  // ---------- saved recipients ----------
+  let recips = LS.get("recips", []);
+  function rememberRecip(k, to, name) {
+    recips = recips.filter((r) => !(r.k === k && r.to === to));
+    recips.unshift({ k, to, name: name || "" });
+    recips = recips.slice(0, 60); LS.set("recips", recips); fillLists();
+  }
+  function fillLists() {
+    $("toList").innerHTML = recips.filter((r) => r.k === kind).map((r) => `<option value="${esc(r.to)}">${esc(r.name)}</option>`).join("");
+    $("namesList").innerHTML = recips.filter((r) => r.k === "whatsapp" && r.name).map((r) => `<option value="${esc(r.name)}">${esc(r.to)}</option>`).join("");
+  }
+  $("toName").addEventListener("change", () => { const r = recips.find((x) => x.k === "whatsapp" && x.name === $("toName").value.trim()); if (r && !$("to").value) $("to").value = r.to; });
+  $("to").addEventListener("change", () => { const r = recips.find((x) => x.k === kind && x.to === $("to").value.trim()); if (r && kind === "whatsapp" && !$("toName").value) $("toName").value = r.name; });
+
+  // ---------- phone contacts (Contact Picker API — Chrome on Android) ----------
+  function choose(title, options) {
+    return new Promise((resolve) => {
+      $("pTitle").textContent = title;
+      $("pList").innerHTML = options.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join("");
+      $("pickBg").classList.add("show");
+      $("pList").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $("pickBg").classList.remove("show"); resolve(options[+b.dataset.i]); };
+      $("pCancel").onclick = () => { $("pickBg").classList.remove("show"); resolve(null); };
+    });
+  }
+  $("pickContact").onclick = async () => {
+    if (!("contacts" in navigator && "select" in navigator.contacts)) {
+      toast("قائمة الأسماء بتشتغل من البرنامج المثبت على Chrome أندرويد", 4000); return;
+    }
+    const want = kind === "email" ? "email" : "tel";
+    try {
+      const res = await navigator.contacts.select(["name", want], { multiple: false });
+      if (!res || !res.length) return;
+      const c = res[0];
+      const name = (c.name && c.name[0]) || "";
+      let vals = [...new Set((c[want] || []).map((v) => String(v).trim()).filter(Boolean))];
+      if (!vals.length) { toast(kind === "email" ? "الشخص ده مالوش إيميل متسجل" : "الشخص ده مالوش رقم متسجل"); return; }
+      let v = vals.length === 1 ? vals[0] : await choose(`${name} — اختار ${kind === "email" ? "الإيميل" : "الرقم"}`, vals);
+      if (!v) return;
+      $("to").value = kind === "email" ? v : normPhone(v);
+      if (kind === "whatsapp") $("toName").value = name;
+      else if (!$("subject").value && name) $("subject").placeholder = "رسالة إلى " + name;
+      toast("✅ " + (name || v));
+    } catch (e) { if (e && e.name !== "AbortError") toast("ما قدرتش أفتح قائمة الأسماء: " + e.message); }
+  };
+
+  // ---------- kind switch ----------
+  const HINTS = {
+    reminder: ['اضغط على المايك وقول المهمة وميعادها<br><b>مثال:</b> "أروح البلدية يوم الاثنين الساعة ٧ الصبح"', "أو اكتب المهمة هنا…"],
+    email: ['قول إيه اللي هيتبعت وإمتى<br><b>مثال:</b> "ابعت عرض السعر للاستشاري بكرة الساعة ١٠"', "وصف الإيميل وميعاده…"],
+    whatsapp: ['قول لمين وإمتى<br><b>مثال:</b> "ابعت المخطط لأبو أحمد بكرة الساعة ٩"', "وصف الرسالة وميعادها…"],
+  };
+  function setKind(k) {
+    kind = k;
+    document.querySelectorAll(".kind").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+    $("extra").style.display = k === "reminder" ? "none" : "";
+    $("subjWrap").style.display = k === "email" ? "" : "none";
+    $("waName").style.display = k === "whatsapp" ? "" : "none";
+    $("waModes").style.display = k === "whatsapp" ? "" : "none";
+    setWaMode(k === "whatsapp" ? waMode : "text", true);
+    $("toLbl").textContent = k === "email" ? "إيميل المستلم" : "رقم الواتساب";
+    $("pickContact").className = "pickBtn" + (k === "email" ? " mail" : "");
+    $("to").type = k === "email" ? "email" : "tel";
+    $("to").placeholder = k === "email" ? "name@example.com" : "05xxxxxxxx";
+    if (!SR_SUPPORTED) $("micHint").innerHTML = NO_SR_HINT; else $("micHint").innerHTML = HINTS[k][0];
+    $("text").placeholder = HINTS[k][1];
+    fillLists();
+  }
+  document.querySelectorAll(".kind").forEach((b) => (b.onclick = () => setKind(b.dataset.k)));
+
+  // ---------- file picker (several files, voice note kept separately) ----------
+  function showFiles() {
+    const rows = [
+      ...keptFiles.filter((f) => !f.voice).map((f, i) => ({ name: f.name, size: f.size, rm: () => keptFiles.splice(keptFiles.indexOf(f), 1) })),
+      ...pickedFiles.filter((p) => !p.voice).map((p) => ({ name: p.file.name, size: p.file.size, rm: () => pickedFiles.splice(pickedFiles.indexOf(p), 1) })),
+    ];
+    $("fileList").innerHTML = rows.map((r, i) => `<div class="fileItem">📄 <span>${esc(r.name)}</span><small>${kb(r.size)}</small><button data-i="${i}" aria-label="إزالة">✕</button></div>`).join("");
+    $("fileList").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; rows[+b.dataset.i].rm(); showFiles(); };
+  }
+  $("file").addEventListener("change", () => {
+    for (const f of $("file").files) {
+      if (f.size > MAX_MB * 1048576) { toast(`${f.name} أكبر من ${MAX_MB} ميجا`, 3500); continue; }
+      if (pickedFiles.length + keptFiles.length >= 10) { toast("أقصى حاجة 10 ملفات"); break; }
+      pickedFiles.push({ file: f, voice: false });
+    }
+    $("file").value = ""; showFiles();
+  });
+
+  // ---------- WhatsApp: text or voice message ----------
+  function setWaMode(m, silent) {
+    waMode = m;
+    document.querySelectorAll(".mode").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
+    $("bodyWrap").style.display = m === "voice" && kind === "whatsapp" ? "none" : "";
+    $("voiceBox").style.display = m === "voice" && kind === "whatsapp" ? "" : "none";
+  }
+  document.querySelectorAll(".mode").forEach((b) => (b.onclick = () => setWaMode(b.dataset.m)));
+  let mediaRec = null, recChunks = [], recStart = 0, recTimer = null, recUrl = null;
+  const voiceItem = () => pickedFiles.find((p) => p.voice) || keptFiles.find((f) => f.voice);
+  function showVoice() {
+    const v = voiceItem();
+    if (recUrl) { URL.revokeObjectURL(recUrl); recUrl = null; }
+    if (v && v.file) { recUrl = URL.createObjectURL(v.file); $("recPlay").src = recUrl; }
+    $("recPlay").style.display = v && v.file ? "" : "none";
+    $("recDel").style.display = v ? "" : "none";
+    $("recBtn").style.display = v ? "none" : "";
+    $("recHint").textContent = v ? (v.file ? "اسمع التسجيل قبل الحفظ" : "🎙️ فيه رسالة صوتية محفوظة") : "دوس وسجّل رسالتك، ودوس تاني لما تخلص";
+    if (!v) $("recTime").textContent = "0:00";
+  }
+  $("recDel").onclick = () => { pickedFiles = pickedFiles.filter((p) => !p.voice); keptFiles = keptFiles.filter((f) => !f.voice); showVoice(); };
+  $("recBtn").onclick = async () => {
+    if (mediaRec && mediaRec.state === "recording") { mediaRec.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast("التسجيل مش مدعوم هنا — هيشتغل في البرنامج المثبت"); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch { toast("اسمح للبرنامج يستخدم الميكروفون", 3500); return; }
+    const types = ["audio/mp4", "audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm"];
+    const mime = types.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    mediaRec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    recChunks = [];
+    mediaRec.ondataavailable = (e) => e.data.size && recChunks.push(e.data);
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      clearInterval(recTimer); $("recBtn").classList.remove("on"); $("recBtn").textContent = "🎙️";
+      const type = (mediaRec.mimeType || mime || "audio/webm").split(";")[0];
+      const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+      const d = new Date();
+      const name = `رسالة-صوتية-${d.getHours()}-${String(d.getMinutes()).padStart(2, "0")}.${ext}`;
+      const file = new File(recChunks, name, { type });
+      if (file.size < 800) { toast("التسجيل قصير أوي، جرّب تاني"); return; }
+      pickedFiles = pickedFiles.filter((p) => !p.voice); keptFiles = keptFiles.filter((f) => !f.voice);
+      pickedFiles.unshift({ file, voice: true });
+      showVoice();
+    };
+    mediaRec.start();
+    recStart = Date.now();
+    $("recBtn").classList.add("on"); $("recBtn").textContent = "⏹";
+    $("recHint").textContent = "بيسجّل… دوس ⏹ لما تخلص";
+    recTimer = setInterval(() => {
+      const s = Math.floor((Date.now() - recStart) / 1000);
+      $("recTime").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      if (s >= 600) mediaRec.stop();
+    }, 250);
+  };
+
+  // ---------- load & render ----------
+  async function load() {
+    try {
+      const r = await fetch(`${API}/tasks?uid=${encodeURIComponent(uid)}`, { cache: "no-store" });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      tasks = j.tasks || [];
+      cache();
+      updatePushUI(j.hasPush);
+    } catch (e) { console.warn(e); }
+    render();
+  }
+
+  const KIND_ICON = { reminder: "🔔", email: "📧", whatsapp: "💬" };
+  function render() {
+    const now = Date.now();
+    const groups = { pending: [], notdone: [], done: [] };
+    tasks.forEach((t) => (groups[t.status] || groups.pending).push(t));
+    groups.pending.sort((a, b) => a.due - b.due);
+    groups.notdone.sort((a, b) => b.due - a.due);
+    groups.done.sort((a, b) => (b.doneAt || b.due) - (a.doneAt || a.due));
+    groups.all = [...groups.pending, ...groups.notdone, ...groups.done];
+    for (const k in groups) $("n-" + k).textContent = groups[k].length;
+    const list = groups[tab];
+    if (!list.length) {
+      $("list").innerHTML = `<div class="empty">${tab === "all" || tab === "pending" ? "مفيش مهام لسه 👌<br>اضغط المايك وسجّل أول مهمة" : tab === "done" ? "لسه مفيش مهام خلصت" : "مفيش مهام متأخرة 👍"}</div>`;
+      return;
+    }
+    $("list").innerHTML = list.map((t) => {
+      const k = t.kind || "reminder";
+      const late = t.status === "pending" && t.due <= now;
+      const cls = t.status === "done" ? "done" : t.status === "notdone" ? "notdone" : late ? "late" : "";
+      let acts = "";
+      if (t.status === "pending") {
+        if (k === "whatsapp") acts = `<button class="wa" data-a="send">📤 ابعت</button>`;
+        if (k === "email") acts = `<button data-a="now">⚡ ابعت دلوقتي</button>`;
+        else acts += `<button class="ok" data-a="done">✅ تم</button><button class="no" data-a="notdone">❌ لم يتم</button>`;
+        acts += `<button data-a="edit">✏️</button>`;
+      } else if (t.status === "notdone") {
+        if (k === "whatsapp") acts = `<button class="wa" data-a="send">📤 ابعت</button>`;
+        acts += k === "email" ? `<button data-a="now">🔁 حاول تاني</button>` : `<button class="ok" data-a="done">✅ تم</button>`;
+        acts += `<button data-a="edit">✏️ ميعاد جديد</button>`;
+      } else acts = `<button data-a="pending">↩️ رجّعها</button>`;
+      acts += `<button class="del" data-a="del">🗑</button>`;
+      const stLbl = late ? "متأخرة" : t.status === "done" ? (k === "email" ? "اتبعت" : "تمت") : t.status === "notdone" ? "لم تتم" : "قادمة";
+      const toLine = k === "email"
+        ? `<div class="to"><span class="k email">📧 إلى:</span> <span dir="ltr">${esc(t.to)}</span>${t.subject ? " · " + esc(t.subject) : ""}</div>`
+        : k === "whatsapp"
+        ? `<div class="to"><span class="k whatsapp">💬 إلى:</span> ${esc(t.toName || "")} <span dir="ltr">+${esc(t.to)}</span></div>`
+        : "";
+      return `<div class="task ${cls}" data-id="${esc(t.id)}">
+        <div class="txt">${KIND_ICON[k]} ${esc(t.text)}</div>
+        ${toLine}
+        ${filesOf(t).some((f) => f.voice) ? `<div class="res">🎙️ رسالة صوتية</div>` : ""}
+        ${filesOf(t).filter((f) => !f.voice).length ? `<div class="res">📎 ${filesOf(t).filter((f) => !f.voice).map((f) => esc(f.name)).join("، ")}</div>` : ""}
+        ${t.result ? `<div class="res">${esc(t.result)}</div>` : ""}
+        <div class="meta">${tab === "all" ? `<span class="st st-${late ? "late" : t.status}">${stLbl}</span> ` : ""}⏰ ${fmt.format(new Date(t.due))}${t.status === "pending" ? " · " + rel(t.due) : ""}</div>
+        <div class="acts">${acts}</div></div>`;
+    }).join("");
+  }
+
+  $("list").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const id = b.closest(".task").dataset.id;
+    const t = tasks.find((x) => x.id === id); if (!t) return;
+    const a = b.dataset.a;
+    if (a === "del") {
+      if (b.dataset.sure) return del(id);
+      b.dataset.sure = "1"; b.textContent = "متأكد؟ 🗑"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "🗑"; } }, 3000);
+      return;
+    }
+    if (a === "edit") return startEdit(t);
+    if (a === "send") return openModal(t);
+    if (a === "now") return sendNow(t);
+    setStatus(id, a);
+  });
+
+  async function setStatus(id, status, snoozeMinutes) {
+    const t = tasks.find((x) => x.id === id);
+    if (t) {
+      t.status = snoozeMinutes ? "pending" : status;
+      if (snoozeMinutes) { t.due = Date.now() + snoozeMinutes * 60000; t.notified = false; }
+      t.doneAt = t.status === "pending" ? null : Date.now();
+      cache(); render();
+    }
+    try {
+      const j = await post("/status", { id, status, snoozeMinutes });
+      if (t) Object.assign(t, j.task); cache(); render();
+      toast(snoozeMinutes ? "⏳ اتأجلت ساعة" : status === "done" ? "✅ عاش! المهمة تمت" : status === "notdone" ? "اتسجلت إنها لم تتم" : "رجعت للمهام القادمة");
+    } catch { toast("⚠️ مفيش اتصال، حاول تاني"); load(); }
+  }
+  async function sendNow(t) {
+    try {
+      const j = await post("/tasks", { task: { ...t, due: Date.now(), status: "pending" } });
+      Object.assign(t, j.task); cache(); render();
+      toast("📧 الإيميل هيتبعت خلال دقيقة", 3500);
+    } catch (e) { toast("⚠️ " + e.message); }
+  }
+  async function del(id) {
+    tasks = tasks.filter((x) => x.id !== id); cache(); render();
+    try { await post("/delete", { id }); toast("🗑 اتمسحت"); } catch { toast("⚠️ مفيش اتصال"); load(); }
+  }
+
+  document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on"); tab = b.dataset.tab; render();
+  });
+
+  // ---------- composer ----------
+  function defaultDue() { const d = new Date(Date.now() + 3600000); d.setSeconds(0, 0); return d; }
+  $("due").value = toLocalInput(defaultDue());
+  $("due").addEventListener("input", () => { manualDue = true; showParsed(); });
+  function showParsed(auto) {
+    const v = fromLocalInput($("due").value);
+    $("parsed").textContent = isNaN(v) ? "" : (auto ? "👂 فهمت: " : "🔔 الميعاد: ") + fmt.format(new Date(v));
+  }
+  function onText() {
+    if (kind !== "reminder" && !$("to").value) {
+      const tx = $("text").value;
+      const r = recips.find((x) => x.k === kind && x.name && x.name.length > 1 && tx.includes(x.name));
+      if (r) { $("to").value = r.to; if (kind === "whatsapp") $("toName").value = r.name; }
+    }
+    if (manualDue) return;
+    const d = window.parseArabicDate($("text").value);
+    if (d) { $("due").value = toLocalInput(d); showParsed(true); }
+  }
+  $("text").addEventListener("input", onText);
+
+  document.querySelectorAll(".chip").forEach((c) => c.onclick = () => {
+    const q = c.dataset.q, d = new Date();
+    if (q === "60") d.setTime(Date.now() + 3600000);
+    else if (q === "t7") { d.setDate(d.getDate() + 1); d.setHours(7, 0, 0, 0); }
+    else if (q === "t9") { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); }
+    else if (q === "e17") { d.setHours(17, 0, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); }
+    d.setSeconds(0, 0);
+    $("due").value = toLocalInput(d); manualDue = true; showParsed();
+  });
+
+  function resetComposer() {
+    editing = null; pickedFiles = []; keptFiles = []; manualDue = false; waMode = "text";
+    ["text", "to", "toName", "subject", "body"].forEach((id) => ($(id).value = ""));
+    $("file").value = ""; showFiles(); showVoice(); setWaMode("text", true);
+    $("due").value = toLocalInput(defaultDue()); $("parsed").textContent = "";
+    $("save").textContent = "حفظ المهمة"; $("cancelEdit").style.display = "none";
+  }
+  function startEdit(t) {
+    resetComposer();
+    editing = t;
+    setKind(t.kind || "reminder");
+    $("text").value = t.text; $("to").value = t.to || ""; $("toName").value = t.toName || "";
+    $("subject").value = t.subject || ""; $("body").value = t.body || "";
+    keptFiles = filesOf(t).slice(); showFiles(); showVoice();
+    if ((t.kind || "") === "whatsapp" && keptFiles.some((f) => f.voice)) setWaMode("voice");
+    $("due").value = toLocalInput(t.due > Date.now() ? t.due : defaultDue()); manualDue = true; showParsed();
+    $("save").textContent = "حفظ التعديل"; $("cancelEdit").style.display = "block";
+    $("composer").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("cancelEdit").onclick = () => { resetComposer(); setKind("reminder"); };
+
+  $("save").onclick = async () => {
+    const text = $("text").value.trim();
+    const due = fromLocalInput($("due").value);
+    if (!text) { toast("اكتب أو سجّل المهمة الأول"); return; }
+    if (isNaN(due)) { toast("اختار الميعاد"); return; }
+    const task = editing ? { ...editing } : { id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+    Object.assign(task, { kind, text, due, status: "pending", result: "" });
+    if (kind !== "reminder") {
+      const toRaw = $("to").value.trim();
+      if (kind === "email") {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toRaw)) { toast("اكتب إيميل المستلم صح"); $("to").focus(); return; }
+        task.to = toRaw.toLowerCase(); task.subject = $("subject").value.trim() || text;
+      } else {
+        const p = normPhone(toRaw);
+        if (!/^\d{8,15}$/.test(p)) { toast("اكتب رقم الواتساب صح"); $("to").focus(); return; }
+        task.to = p; task.toName = $("toName").value.trim();
+      }
+      const voice = voiceItem();
+      task.body = kind === "whatsapp" && waMode === "voice" ? "" : $("body").value.trim();
+      if (kind === "whatsapp" && waMode === "voice" && !voice) { toast("سجّل الرسالة الصوتية الأول 🎙️"); return; }
+      if (!(kind === "whatsapp" && waMode === "voice")) { pickedFiles = pickedFiles.filter((p) => !p.voice); keptFiles = keptFiles.filter((f) => !f.voice); }
+      task.files = keptFiles.slice();
+      task.origin = location.origin;
+    }
+    $("save").disabled = true;
+    try {
+      if (kind !== "reminder" && pickedFiles.length) {
+        const total = pickedFiles.length;
+        for (let i = 0; i < total; i++) {
+          const p = pickedFiles[i];
+          const meta = await uploadFile(p.file, p.voice, (fr) => { $("save").textContent = `⏫ رفع ${total > 1 ? `${i + 1}/${total} · ` : ""}${Math.round(fr * 100)}%`; });
+          if (p.voice) task.files.unshift(meta); else task.files.push(meta);
+        }
+        pickedFiles = []; keptFiles = task.files.slice();
+      }
+      const j = await post("/tasks", { task });
+      const i = tasks.findIndex((x) => x.id === j.task.id);
+      if (i >= 0) tasks[i] = j.task; else tasks.push(j.task);
+      cache();
+      if (kind !== "reminder") rememberRecip(kind, task.to, task.toName);
+      const wasEdit = !!editing;
+      resetComposer();
+      render();
+      toast((wasEdit ? "✅ اتعدلت · " : "✅ اتحفظت · ") + (kind === "email" ? "هيتبعت " : "هفكرك ") + fmt.format(new Date(due)), 3500);
+      if (!("Notification" in window) || Notification.permission !== "granted") $("pushBanner").style.display = "flex";
+    } catch (e) { toast("⚠️ ما اتحفظتش: " + e.message, 4000); $("save").textContent = editing ? "حفظ التعديل" : "حفظ المهمة"; }
+    $("save").disabled = false;
+  };
+
+  // ---------- voice ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const SR_SUPPORTED = !!SR;
+  const NO_SR_HINT = "التسجيل الصوتي مش مدعوم هنا.<br>استخدم زرار المايك 🎤 اللي في كيبورد الموبايل جوه خانة الكتابة.";
+  let rec = null, listening = false;
+  $("mic").onclick = () => {
+    if (!SR) { $("text").focus(); toast("دوس على 🎤 اللي في الكيبورد واتكلم"); return; }
+    if (listening) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = "ar-EG"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let base = $("text").value.trim(); base = base ? base + " " : "";
+    let finalText = "";
+    rec.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finalText += r[0].transcript + " "; else interim += r[0].transcript;
+      }
+      $("text").value = (base + finalText + interim).trim();
+      onText();
+    };
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("اسمح للبرنامج يستخدم الميكروفون من إعدادات الموبايل");
+      else if (e.error === "no-speech") toast("ما سمعتش حاجة، جرب تاني");
+      else if (e.error === "network") toast("التسجيل الصوتي محتاج نت");
+    };
+    rec.onend = () => { listening = false; $("mic").classList.remove("on"); $("mic").textContent = "🎤"; };
+    try { rec.start(); listening = true; $("mic").classList.add("on"); $("mic").textContent = "⏹"; } catch {}
+  };
+
+  // ---------- modal (due alert / WhatsApp send) ----------
+  let mTask = null, mFiles = null;
+  async function openModal(t) {
+    mTask = t; mFiles = null;
+    const k = t.kind || "reminder";
+    const isWa = k === "whatsapp";
+    $("mTitle").textContent = isWa ? "💬 ابعت رسالة واتساب" : k === "email" ? "📧 إيميل" : "⏰ جه ميعاد المهمة";
+    $("mTitle").className = isWa ? "wa" : "";
+    $("mText").textContent = t.text;
+    $("mMeta").textContent = (isWa ? `إلى: ${t.toName || ""} \u200E+${t.to}\n` : k === "email" ? `إلى: ${t.to}\n` : "") + fmt.format(new Date(t.due)) + (t.result ? "\n" + t.result : "");
+    $("mWa").style.display = isWa ? "" : "none";
+    if (isWa) {
+      const list = filesOf(t);
+      const hasVoice = list.some((f) => f.voice);
+      const msg = t.body || (hasVoice ? "" : t.text);
+      $("mWaMsg").textContent = (hasVoice ? "🎙️ رسالة صوتية" : msg) + (list.filter((f) => !f.voice).length ? "\n\n📎 " + list.filter((f) => !f.voice).map((f) => f.name).join("\n📎 ") : "");
+      $("mWaSend").href = `https://wa.me/${t.to}` + (msg ? `?text=${encodeURIComponent(msg)}` : "");
+      $("mWaHint").textContent = list.length ? "⏳ بجهّز الملفات…" : "هيفتح الشات والرسالة مكتوبة، دوس إرسال ✈️";
+      $("modalBg").classList.add("show");
+      if (list.length) {
+        try {
+          const out = [];
+          for (let i = 0; i < list.length; i++) out.push(await downloadFile(list[i], (fr) => { $("mWaHint").textContent = `⏳ بجهّز الملفات… ${list.length > 1 ? `${i + 1}/${list.length} · ` : ""}${Math.round(fr * 100)}%`; }));
+          if (mTask !== t) return;
+          const can = navigator.canShare && navigator.canShare({ files: out });
+          mFiles = can ? out : null;
+          $("mWaHint").textContent = can ? `هيفتح قائمة المشاركة ← اختار واتساب ← ${t.toName || "+" + t.to} ← إرسال` : "الموبايل مش بيدعم مشاركة الملفات من هنا — هتتبعت الرسالة بس";
+        } catch { $("mWaHint").textContent = "⚠️ ما قدرتش أحمّل الملفات — هتتبعت الرسالة بس"; mFiles = null; }
+      }
+      return;
+    }
+    $("modalBg").classList.add("show");
+  }
+  $("mWaSend").addEventListener("click", async (e) => {
+    if (!mTask || !mFiles) return; // normal link → wa.me
+    e.preventDefault();
+    const text = mTask.body || "";
+    try {
+      if (text) { try { await navigator.clipboard.writeText(text); } catch {} }
+      await navigator.share(text ? { files: mFiles, text } : { files: mFiles });
+      toast("لو اتبعت دوس ✅ تم");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      location.href = $("mWaSend").href;
+    }
+  });
+  const closeModal = () => { $("modalBg").classList.remove("show"); mTask = null; mFiles = null; };
+  $("mClose").onclick = closeModal;
+  $("modalBg").onclick = (e) => { if (e.target === $("modalBg")) closeModal(); };
+  $("mDone").onclick = () => { const id = mTask.id; closeModal(); setStatus(id, "done"); };
+  $("mNot").onclick = () => { const id = mTask.id; closeModal(); setStatus(id, "notdone"); };
+  $("mSnooze").onclick = () => { const id = mTask.id; closeModal(); setStatus(id, "pending", 60); };
+
+  // While the app is open: ring + show the alert in-app too.
+  const alerted = new Set(LS.get("alerted", []));
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35, 0.7].forEach((t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.3, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3); });
+    } catch {}
+    if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+  }
+  let tick = 0;
+  function checkDue() {
+    const now = Date.now();
+    const t = tasks.find((x) => x.status === "pending" && (x.kind || "reminder") !== "email" && x.due <= now && x.due > now - 15 * 60000 && !alerted.has(x.id));
+    if (t && !mTask && document.visibilityState === "visible") {
+      alerted.add(t.id); LS.set("alerted", [...alerted].slice(-200));
+      beep(); openModal(t);
+    }
+    if (++tick % 3 === 0 && document.visibilityState === "visible") load(); else render();
+  }
+  setInterval(checkDue, 20000);
+
+  // ---------- push notifications ----------
+  function b64ToU8(b64) { const p = "=".repeat((4 - (b64.length % 4)) % 4); const s = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...s].map((c) => c.charCodeAt(0))); }
+  function updatePushUI(hasPush) {
+    const ok = "Notification" in window && Notification.permission === "granted";
+    $("pushBanner").style.display = ok && hasPush !== false ? "none" : "flex";
+    $("pushState").textContent = ok ? "مفعّلة ✅" : ("Notification" in window && Notification.permission === "denied") ? "مقفولة من إعدادات الموبايل ❌" : "مش مفعّلة";
+  }
+  async function enablePush(silent) {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) { if (!silent) toast("افتح البرنامج من Chrome علشان التنبيهات تشتغل"); return false; }
+    try {
+      const perm = silent ? Notification.permission : await Notification.requestPermission();
+      if (perm !== "granted") { if (!silent) toast(perm === "denied" ? "التنبيهات مقفولة — افتحها من إعدادات الموبايل ← التطبيقات ← Chrome ← الإشعارات" : "لازم توافق على الإشعارات", 5000); updatePushUI(); return false; }
+      const reg = await navigator.serviceWorker.ready;
+      const { publicKey } = await (await fetch(API + "/vapid")).json();
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) });
+      await post("/subscribe", { sub: sub.toJSON() });
+      updatePushUI(true);
+      if (!silent) toast("🔔 التنبيهات اتفعلت");
+      return true;
+    } catch (e) { console.warn(e); if (!silent) toast("⚠️ ما قدرتش أفعّل التنبيهات: " + e.message, 4000); return false; }
+  }
+  $("enablePush").onclick = () => enablePush(false);
+  $("enablePush2").onclick = () => enablePush(false);
+  $("testPush").onclick = async () => {
+    if (!("Notification" in window) || Notification.permission !== "granted") { const ok = await enablePush(false); if (!ok) return; }
+    try {
+      const j = await post("/test", {});
+      $("mailState").textContent = j.emailReady ? "جاهزة ✅" : "محتاجة مفتاح Brevo ⚠️";
+      toast(j.ok ? "اتبعت — المفروض التنبيه يظهر دلوقتي" : "⚠️ التنبيه ما وصلش، فعّل التنبيهات تاني");
+    } catch { toast("⚠️ مفيش اتصال"); }
+  };
+
+  // ---------- restore account ----------
+  $("uidSet").onclick = () => {
+    const v = $("uidInput").value.trim();
+    if (!/^[a-zA-Z0-9-]{8,64}$/.test(v)) { toast("الرمز مش صحيح"); return; }
+    uid = v; LS.set("uid2", v); $("uidShow").textContent = v; $("uidInput").value = "";
+    toast("✅ اترجع الحساب"); load().then(() => enablePush(true));
+  };
+
+  // ---------- install ----------
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; $("installBanner").style.display = "flex"; $("installBtn").style.display = "block"; });
+  $("installBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("installBanner").style.display = "none"; };
+
+  // ---------- service worker ----------
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").then(() => { if ("Notification" in window && Notification.permission === "granted") enablePush(true); }).catch(() => {});
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      if (e.data?.type === "refresh" || e.data?.type === "pushed") load();
+      if (e.data?.type === "open") load().then(() => { const t = tasks.find((x) => x.id === e.data.id); if (t) { alerted.add(t.id); openModal(t); } });
+    });
+  }
+
+  // ---------- shared helpers for the invoices screen ----------
+  window.APP = { API, LS, esc, toast, post, downloadFile, uploadFile, uid: () => uid };
+  function showView(v) {
+    document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    $("viewTasks").style.display = v === "tasks" ? "" : "none";
+    $("viewInv").style.display = v === "inv" ? "" : "none";
+    $("hTitle").textContent = v === "inv" ? "🧾 الفواتير" : "📋 المهام";
+    LS.set("view", v);
+    if (v === "inv" && window.APP.onInvoicesShown) window.APP.onInvoicesShown();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".nav button").forEach((b) => (b.onclick = () => showView(b.dataset.v)));
+
+  // ---------- start ----------
+  setKind("reminder");
+  const sp = new URLSearchParams(location.search);
+  setTimeout(() => showView(sp.get("shared") ? "inv" : "tasks"), 0); // always opens on المهام
+  const qTask = new URLSearchParams(location.search).get("task");
+  render();
+  load().then(() => {
+    if (qTask) { const t = tasks.find((x) => x.id === qTask); if (t) { alerted.add(t.id); openModal(t); } history.replaceState(null, "", "/"); }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+})();
+</script>
+<script src="/invoices.js"></script>
+</body>
+</html>
