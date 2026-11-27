@@ -1,4 +1,4 @@
-import { loadUser, saveUser, getVapid, pushTo, validUid, validId, files, getMeta, metaKey, chunkKey, deleteFile, taskFiles, MAX_FILE, loadInv, saveInv, readInvoice, readWhole } from "../../lib/store.mjs";
+import { store, loadUser, saveUser, getVapid, pushTo, validUid, validId, files, getMeta, metaKey, chunkKey, deleteFile, taskFiles, MAX_FILE, loadInv, saveInv, readInvoice, readWhole } from "../../lib/store.mjs";
 
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), {
@@ -7,7 +7,7 @@ const json = (o, status = 200) =>
   });
 
 const STATUSES = ["pending", "done", "notdone"];
-const KINDS = ["reminder", "email", "whatsapp"];
+const KINDS = ["reminder", "email", "whatsapp", "family"];
 const MAX_CHUNK = 5 * 1024 * 1024;
 const str = (v, n) => (v == null ? "" : String(v).slice(0, n));
 
@@ -190,15 +190,22 @@ export default async (req) => {
         id: str(t.id, 64),
         kind,
         text: str(t.text, 500),
-        to: kind === "reminder" ? "" : str(t.to, 120),
+        to: kind === "reminder" || kind === "family" ? "" : str(t.to, 120),
+        repeat: kind === "family" && t.repeat === "yearly" ? "yearly" : "",
+        before: kind === "family" && Number(t.before) > 0 ? Math.min(Number(t.before), 10080) : 0,
+        preNotified: prev && prev.due === due ? !!prev.preNotified : false,
         toName: str(t.toName, 80),
         subject: kind === "email" ? str(t.subject, 200) : "",
-        body: kind === "reminder" ? "" : str(t.body, 5000),
-        files: kind === "reminder" ? [] : fl,
+        from: kind === "email" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.from || "") ? str(t.from, 120).toLowerCase() : "",
+        fromName: kind === "email" ? str(t.fromName, 80) : "",
+        body: kind === "reminder" || kind === "family" ? "" : str(t.body, 5000),
+        files: kind === "reminder" || kind === "family" ? [] : fl,
         origin: str(t.origin, 200),
         due,
         status,
         notified: prev && prev.due === due ? !!prev.notified : false,
+        lastPush: prev && prev.due === due ? prev.lastPush || 0 : 0,
+        pushCount: prev && prev.due === due ? prev.pushCount || 0 : 0,
         created: prev?.created || Date.now(),
         doneAt: status === "pending" ? null : prev?.doneAt || Date.now(),
         result: status === "pending" ? "" : prev?.result || "",
@@ -223,6 +230,8 @@ export default async (req) => {
         t.due = Date.now() + Number(body.snoozeMinutes) * 60000;
         t.status = "pending";
         t.notified = false;
+        t.lastPush = 0;
+        t.pushCount = 0;
         t.doneAt = null;
         t.result = "";
       }
@@ -246,6 +255,12 @@ export default async (req) => {
       d.subs = d.subs.slice(-5);
       await saveUser(uid, d);
       return json({ ok: true });
+    }
+
+    if (route === "health" && req.method === "POST") {
+      const hb = await store().get("config/hb", { type: "json" }).catch(() => null);
+      const h = (await store().get("h/" + uid, { type: "json" }).catch(() => null)) || {};
+      return json({ now: Date.now(), hb: hb?.t || 0, subs: d.subs.length, ...h });
     }
 
     if (route === "test" && req.method === "POST") {

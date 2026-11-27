@@ -123,13 +123,34 @@
   .modal .small{display:flex;gap:8px;margin-top:10px}
   .modal .small button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:inherit;font-size:14px}
   #installBtn{display:none}
+  #waAppRow button.on{background:var(--wa);color:#fff;border-color:var(--wa);font-weight:700}
+  .addFrom{margin-top:8px;background:#F6F8FB;border-radius:12px;padding:6px 12px 12px}
+  .addFrom .row2{display:flex;gap:8px;margin-top:10px}
+  .famHint{margin-top:10px;background:#F5ECF8;color:#6D2E80;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .famHint button{border:0;background:#8A3FA0;color:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700}
+  .repeatRow{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--ink)}
+  .repeatRow input{width:20px;height:20px;accent-color:var(--red)}
+  .kind[data-k=family].on{color:#8A3FA0}
+  .tab.fam.on{color:#8A3FA0} .tab.fam.on .n{background:#8A3FA0}
+  .task.family{border-color:#8A3FA0}
+  .task.family.past{opacity:.6}
+  .kinds .kind{font-size:13px;padding:10px 2px}
+  .shareGrid{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .shareGrid button{border:0;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+  #shareMail{background:#E9F0FB;color:var(--mail)} #shareWa{background:#E8F6EE;color:var(--wa)} #shareInv{background:#EEF2F8;color:var(--navy)}
+  .draftBar{margin-top:12px;background:#FFF8E6;border:1px solid #F3D49B;color:#6A4300;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;display:flex;gap:10px;align-items:center}
+  .draftBar span{flex:1}
+  .draftBar button{flex:none;border:1px solid #E8C98A;background:#fff;color:#8A4B00;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
+  .reGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .reGrid button{border:0;border-radius:14px;padding:15px 8px;font:inherit;font-size:16px;font-weight:700;background:#EEF2F8;color:var(--navy);cursor:pointer}
   /* bottom navigation */
-  .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 10px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+  /* raised above the "Powered by Netlify" badge that sits in the bottom corner */
+  .nav{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:616px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;display:flex;padding:6px;z-index:30;box-shadow:0 6px 24px rgba(19,41,75,.16)}
   .nav button{flex:1;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
   .nav button span{font-size:22px}
   .nav button.on{color:var(--navy);background:#EEF2F8}
-  .wrap{padding-bottom:140px}
-  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .wrap{padding-bottom:220px}
+  .toast{bottom:calc(160px + env(safe-area-inset-bottom))}
   /* invoices */
   .invBtns{display:flex;gap:10px}
   .invBtns label{flex:1;text-align:center;border-radius:14px;padding:18px 8px;font-size:17px;font-weight:700;cursor:pointer}
@@ -218,10 +239,21 @@
     </div>
     <textarea id="text" rows="2" placeholder="أو اكتب المهمة هنا…"></textarea>
 
+    <div class="draftBar" id="draftBar" style="display:none"><span id="draftTxt"></span><button type="button" id="draftClear">🗑 امسح</button></div>
     <div class="extra" id="extra" style="display:none">
       <div id="waName">
         <label class="fieldLbl" for="toName">اسم الشخص</label>
         <input class="inp" id="toName" list="namesList" placeholder="مثلاً: أبو أحمد المقاول">
+      </div>
+      <div id="fromWrap">
+        <label class="fieldLbl" for="fromSel">📤 إرسال من</label>
+        <select class="inp sel" id="fromSel"></select>
+        <div class="addFrom" id="addFrom" style="display:none">
+          <input class="inp ltr" id="newFrom" type="email" placeholder="name@company.com" autocomplete="email">
+          <input class="inp" id="newFromName" placeholder="الاسم اللي هيظهر للمستلم (اختياري)">
+          <div class="row2"><button type="button" class="smallBtn" id="newFromOk">✅ إضافة</button><button type="button" class="smallBtn" id="newFromCancel">إلغاء</button></div>
+          <div class="fileHint">لازم الإيميل ده يكون متضاف ومتأكد في حساب Brevo (Senders) عشان الإرسال يشتغل.</div>
+        </div>
       </div>
       <button class="pickBtn" id="pickContact" type="button">👤 اختار من الأسماء</button>
       <label class="fieldLbl" for="to" id="toLbl">إلى</label>
@@ -260,11 +292,10 @@
       <input type="datetime-local" id="due">
     </div>
     <div class="parsed" id="parsed"></div>
-    <div class="chips">
-      <button class="chip" data-q="60">بعد ساعة</button>
-      <button class="chip" data-q="t7">بكرة ٧ ص</button>
-      <button class="chip" data-q="t9">بكرة ٩ ص</button>
-      <button class="chip" data-q="e17">النهارده ٥ م</button>
+    <div class="famHint" id="famHint" style="display:none">👨‍👩‍👦 دي مناسبة عائلية؟ <button type="button" id="famSwitch">حوّلها لـ عائلي</button></div>
+    <div id="famOpts" style="display:none">
+      <label class="repeatRow"><input type="checkbox" id="repeatYearly"> 🔁 تتكرر كل سنة (زي أعياد الميلاد)</label>
+      <label class="repeatRow"><input type="checkbox" id="dayBefore"> 🔔 فكرني قبلها بيوم كمان</label>
     </div>
     <button class="save" id="save">حفظ المهمة</button>
     <button class="cancelEdit" id="cancelEdit">إلغاء التعديل</button>
@@ -353,7 +384,14 @@
       <button id="enablePush2">🔔 تفعيل التنبيهات</button>
       <button id="testPush">🧪 جرّب تنبيه دلوقتي</button>
     </div>
+    <p>المنبّه على السيرفر: <b id="srvState">—</b></p>
+    <p>آخر تنبيه وصل للموبايل: <b id="lastPushState">—</b></p>
     <p>إرسال الإيميلات: <b id="mailState">—</b></p>
+    <p>رسائل الواتساب تتبعت من:</p>
+    <div class="row" id="waAppRow">
+      <button data-wa="com.whatsapp">💬 الواتساب الشخصي</button>
+      <button data-wa="com.whatsapp.w4b">💼 واتساب بيزنس</button>
+    </div>
     <p>رمز حسابك (احتفظ بيه، لو غيّرت الموبايل أو مسحت البيانات حطه هنا ترجع مهامك):<br><code id="uidShow"></code></p>
     <div class="row">
       <input id="uidInput" placeholder="الصق رمز الحساب هنا">
@@ -380,6 +418,38 @@
       <button id="mSnooze">⏳ أجّل ساعة</button>
       <button id="mClose">إغلاق</button>
     </div>
+  </div>
+</div>
+
+<div class="modalBg" id="reBg">
+  <div class="modal">
+    <h2 id="reTitle">❌ لم يتم — تتأجل لإمتى؟</h2>
+    <div class="mtxt" id="reText"></div>
+    <div class="reGrid">
+      <button data-re="60">⏳ بعد ساعة</button>
+      <button data-re="180">⏳ بعد ٣ ساعات</button>
+      <button data-re="t7">🌅 بكرة ٧ الصبح</button>
+      <button data-re="t9">☀️ بكرة ٩ الصبح</button>
+    </div>
+    <div class="whenRow"><label for="reDue">أو ميعاد تاني</label><input type="datetime-local" id="reDue"></div>
+    <button class="save" id="reSave">حفظ الميعاد الجديد</button>
+    <div class="small">
+      <button id="reKeep">سيبها "لم يتم" من غير تنبيه</button>
+      <button id="reClose">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalBg" id="shareBg">
+  <div class="modal">
+    <h2 style="color:var(--navy)" id="shareTitle">📥 وصلك ملفات</h2>
+    <div class="mmeta" id="shareList"></div>
+    <div class="shareGrid">
+      <button id="shareMail">📧 ابعتهم إيميل</button>
+      <button id="shareWa">💬 ابعتهم واتساب</button>
+      <button id="shareInv">🧾 فواتير</button>
+    </div>
+    <div class="small"><button id="shareCancel">إلغاء</button></div>
   </div>
 </div>
 
@@ -554,6 +624,32 @@
   const filesOf = (t) => (Array.isArray(t.files) ? t.files : t.file ? [t.file] : []);
   const cache = () => LS.set("tasks_cache", tasks);
 
+  // ---------- "إرسال من": the user's own sender addresses ----------
+  let senders = LS.get("senders", []);
+  let lastFrom = LS.get("lastFrom", "");
+  const NEWF = "__new";
+  function fillFrom(sel) {
+    const cur = sel ?? $("fromSel").value ?? lastFrom;
+    $("fromSel").innerHTML = (senders.length ? "" : `<option value="">— الإيميل الافتراضي —</option>`) +
+      senders.map((x) => `<option value="${esc(x.email)}">${esc(x.email)}</option>`).join("") +
+      `<option value="${NEWF}">➕ إضافة إيميل</option>`;
+    const want = cur && senders.some((x) => x.email === cur) ? cur : (senders.some((x) => x.email === lastFrom) ? lastFrom : (senders[0]?.email || ""));
+    $("fromSel").value = want;
+    $("addFrom").style.display = "none";
+  }
+  $("fromSel").addEventListener("change", () => {
+    if ($("fromSel").value === NEWF) { $("addFrom").style.display = ""; $("newFrom").value = ""; $("newFromName").value = ""; $("newFrom").focus(); }
+    else $("addFrom").style.display = "none";
+  });
+  $("newFromOk").onclick = () => {
+    const email = $("newFrom").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast("اكتب الإيميل صح"); return; }
+    const name = $("newFromName").value.trim();
+    senders = senders.filter((x) => x.email !== email); senders.push({ email, name });
+    LS.set("senders", senders); fillFrom(email); toast("✅ اتضاف: " + email);
+  };
+  $("newFromCancel").onclick = () => fillFrom(lastFrom);
+
   // ---------- saved recipients ----------
   let recips = LS.get("recips", []);
   function rememberRecip(k, to, name) {
@@ -604,12 +700,18 @@
     reminder: ['اضغط على المايك وقول المهمة وميعادها<br><b>مثال:</b> "أروح البلدية يوم الاثنين الساعة ٧ الصبح"', "أو اكتب المهمة هنا…"],
     email: ['قول إيه اللي هيتبعت وإمتى<br><b>مثال:</b> "ابعت عرض السعر للاستشاري بكرة الساعة ١٠"', "وصف الإيميل وميعاده…"],
     whatsapp: ['قول لمين وإمتى<br><b>مثال:</b> "ابعت المخطط لأبو أحمد بكرة الساعة ٩"', "وصف الرسالة وميعادها…"],
+    family: ['قول المناسبة وميعادها<br><b>مثال:</b> "عيد ميلاد أحمد يوم ٤ ديسمبر الساعة ٧ المغرب"', "المناسبة وميعادها…"],
   };
   function setKind(k) {
     kind = k;
     document.querySelectorAll(".kind").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
-    $("extra").style.display = k === "reminder" ? "none" : "";
+    $("extra").style.display = k === "reminder" || k === "family" ? "none" : "";
+    $("famOpts").style.display = k === "family" ? "" : "none";
+    if ($("draftBar")) showDraftBar();
+    famCheck();
     $("subjWrap").style.display = k === "email" ? "" : "none";
+    $("fromWrap").style.display = k === "email" ? "" : "none";
+    if (k === "email") fillFrom();
     $("waName").style.display = k === "whatsapp" ? "" : "none";
     $("waModes").style.display = k === "whatsapp" ? "" : "none";
     setWaMode(k === "whatsapp" ? waMode : "text", true);
@@ -630,7 +732,7 @@
       ...pickedFiles.filter((p) => !p.voice).map((p) => ({ name: p.file.name, size: p.file.size, rm: () => pickedFiles.splice(pickedFiles.indexOf(p), 1) })),
     ];
     $("fileList").innerHTML = rows.map((r, i) => `<div class="fileItem">📄 <span>${esc(r.name)}</span><small>${kb(r.size)}</small><button data-i="${i}" aria-label="إزالة">✕</button></div>`).join("");
-    $("fileList").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; rows[+b.dataset.i].rm(); showFiles(); };
+    $("fileList").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; rows[+b.dataset.i].rm(); showFiles(); saveDraftFiles(); };
   }
   $("file").addEventListener("change", () => {
     for (const f of $("file").files) {
@@ -638,7 +740,7 @@
       if (pickedFiles.length + keptFiles.length >= 10) { toast("أقصى حاجة 10 ملفات"); break; }
       pickedFiles.push({ file: f, voice: false });
     }
-    $("file").value = ""; showFiles();
+    $("file").value = ""; showFiles(); saveDraftFiles();
   });
 
   // ---------- WhatsApp: text or voice message ----------
@@ -684,7 +786,7 @@
       if (file.size < 800) { toast("التسجيل قصير أوي، جرّب تاني"); return; }
       pickedFiles = pickedFiles.filter((p) => !p.voice); keptFiles = keptFiles.filter((f) => !f.voice);
       pickedFiles.unshift({ file, voice: true });
-      showVoice();
+      showVoice(); saveDraftFiles();
     };
     mediaRec.start();
     recStart = Date.now();
@@ -714,11 +816,14 @@
   function render() {
     const now = Date.now();
     const groups = { pending: [], notdone: [], done: [] };
+    const fam = tasks.filter((t) => t.kind === "family");
     tasks.forEach((t) => (groups[t.status] || groups.pending).push(t));
+    groups.family = [...fam.filter((t) => t.due >= now).sort((a, b) => a.due - b.due), ...fam.filter((t) => t.due < now).sort((a, b) => b.due - a.due)];
     groups.pending.sort((a, b) => a.due - b.due);
     groups.notdone.sort((a, b) => b.due - a.due);
     groups.done.sort((a, b) => (b.doneAt || b.due) - (a.doneAt || a.due));
     groups.all = [...groups.pending, ...groups.notdone, ...groups.done];
+    const famList = groups.family; delete groups.family;
     for (const k in groups) $("n-" + k).textContent = groups[k].length;
     const list = groups[tab];
     if (!list.length) {
@@ -743,7 +848,7 @@
       acts += `<button class="del" data-a="del">🗑</button>`;
       const stLbl = late ? "متأخرة" : t.status === "done" ? (k === "email" ? "اتبعت" : "تمت") : t.status === "notdone" ? "لم تتم" : "قادمة";
       const toLine = k === "email"
-        ? `<div class="to"><span class="k email">📧 إلى:</span> <span dir="ltr">${esc(t.to)}</span>${t.subject ? " · " + esc(t.subject) : ""}</div>`
+        ? `<div class="to"><span class="k email">📧 إلى:</span> <span dir="ltr">${esc(t.to)}</span>${t.subject ? " · " + esc(t.subject) : ""}${t.from ? `<div class="res">📤 من: <span dir="ltr">${esc(t.from)}</span></div>` : ""}</div>`
         : k === "whatsapp"
         ? `<div class="to"><span class="k whatsapp">💬 إلى:</span> ${esc(t.toName || "")} <span dir="ltr">+${esc(t.to)}</span></div>`
         : "";
@@ -755,6 +860,17 @@
         ${t.result ? `<div class="res">${esc(t.result)}</div>` : ""}
         <div class="meta">${tab === "all" ? `<span class="st st-${late ? "late" : t.status}">${stLbl}</span> ` : ""}⏰ ${fmt.format(new Date(t.due))}${t.status === "pending" ? " · " + rel(t.due) : ""}</div>
         <div class="acts">${acts}</div></div>`;
+    }).join("");
+  }
+
+  function renderFamily(list, now) {
+    if (!list.length) { $("list").innerHTML = `<div class="empty">مفيش مناسبات لسه 👨‍👩‍👦<br>اختار <b>عائلي</b> فوق وسجّل أول مناسبة</div>`; return; }
+    $("list").innerHTML = list.map((t) => {
+      const past = t.due < now;
+      return `<div class="task family${past ? " past" : ""}" data-id="${esc(t.id)}">
+        <div class="txt">👨‍👩‍👦 ${esc(t.text)}</div>
+        <div class="meta">⏰ ${fmt.format(new Date(t.due))} · ${past ? "فاتت" : rel(t.due)}${t.repeat === "yearly" ? " · 🔁 كل سنة" : ""}${t.before ? " · 🔔 وقبلها بيوم" : ""}</div>
+        <div class="acts"><button data-a="edit">✏️ تعديل</button><button class="del" data-a="del">🗑</button></div></div>`;
     }).join("");
   }
 
@@ -771,6 +887,7 @@
     if (a === "edit") return startEdit(t);
     if (a === "send") return openModal(t);
     if (a === "now") return sendNow(t);
+    if (a === "notdone") return askReschedule(t);
     setStatus(id, a);
   });
 
@@ -824,21 +941,21 @@
     if (d) { $("due").value = toLocalInput(d); showParsed(true); }
   }
   $("text").addEventListener("input", onText);
+  // family words → suggest switching to عائلي, and "قبلها بيوم" ticks the day-before reminder
+  const FAM_RX = /عيد\s*ميلاد|عيد\s*جواز|عيد\s*زواج|ذكرى\s*(?:زواج|جواز)|ابني|بنتي|ولادي|عيالي|مراتي|مرتي|زوجتي|جوزي|امي|أمي|ماما|ابويا|أبويا|بابا|اخويا|أخويا|اختي|أختي|حماتي|حمايا|عائل|العيله|العيلة|خطوبة|فرح\s/;
+  function famCheck() {
+    const tx = $("text").value;
+    $("famHint").style.display = "none"; // عائلي is switched off for now
+    if (kind === "family" && /قبلها\s*بيوم|اليوم\s*اللي\s*قبل|قبلها\s*بليلة|يوم\s*قبلها/.test(tx)) $("dayBefore").checked = true;
+  }
+  $("text").addEventListener("input", famCheck);
+  $("famSwitch").onclick = () => setKind("family");
 
-  document.querySelectorAll(".chip").forEach((c) => c.onclick = () => {
-    const q = c.dataset.q, d = new Date();
-    if (q === "60") d.setTime(Date.now() + 3600000);
-    else if (q === "t7") { d.setDate(d.getDate() + 1); d.setHours(7, 0, 0, 0); }
-    else if (q === "t9") { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); }
-    else if (q === "e17") { d.setHours(17, 0, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); }
-    d.setSeconds(0, 0);
-    $("due").value = toLocalInput(d); manualDue = true; showParsed();
-  });
 
   function resetComposer() {
     editing = null; pickedFiles = []; keptFiles = []; manualDue = false; waMode = "text";
     ["text", "to", "toName", "subject", "body"].forEach((id) => ($(id).value = ""));
-    $("file").value = ""; showFiles(); showVoice(); setWaMode("text", true);
+    $("file").value = ""; showFiles(); showVoice(); setWaMode("text", true); $("repeatYearly").checked = false; $("dayBefore").checked = false; $("famHint").style.display = "none";
     $("due").value = toLocalInput(defaultDue()); $("parsed").textContent = "";
     $("save").textContent = "حفظ المهمة"; $("cancelEdit").style.display = "none";
   }
@@ -848,7 +965,11 @@
     setKind(t.kind || "reminder");
     $("text").value = t.text; $("to").value = t.to || ""; $("toName").value = t.toName || "";
     $("subject").value = t.subject || ""; $("body").value = t.body || "";
+    if (t.from && !senders.some((x) => x.email === t.from)) { senders.push({ email: t.from, name: t.fromName || "" }); LS.set("senders", senders); }
+    if ((t.kind || "") === "email") fillFrom(t.from || "");
     keptFiles = filesOf(t).slice(); showFiles(); showVoice();
+    $("repeatYearly").checked = t.repeat === "yearly";
+    $("dayBefore").checked = !!t.before;
     if ((t.kind || "") === "whatsapp" && keptFiles.some((f) => f.voice)) setWaMode("voice");
     $("due").value = toLocalInput(t.due > Date.now() ? t.due : defaultDue()); manualDue = true; showParsed();
     $("save").textContent = "حفظ التعديل"; $("cancelEdit").style.display = "block";
@@ -857,24 +978,31 @@
   $("cancelEdit").onclick = () => { resetComposer(); setKind("reminder"); };
 
   $("save").onclick = async () => {
-    const text = $("text").value.trim();
+    let text = $("text").value.trim();
+    // shared files: the description can stay empty
+    if (!text && kind !== "reminder" && (pickedFiles.length || keptFiles.length)) text = ($("subject").value.trim() || `إرسال ${pickedFiles.length + keptFiles.length} ملف`) + ($("toName").value.trim() ? " لـ " + $("toName").value.trim() : "");
     const due = fromLocalInput($("due").value);
     if (!text) { toast("اكتب أو سجّل المهمة الأول"); return; }
     if (isNaN(due)) { toast("اختار الميعاد"); return; }
     const task = editing ? { ...editing } : { id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
     Object.assign(task, { kind, text, due, status: "pending", result: "" });
-    if (kind !== "reminder") {
+    task.repeat = kind === "family" && $("repeatYearly").checked ? "yearly" : "";
+    task.before = kind === "family" && $("dayBefore").checked ? 1440 : 0;
+    if (kind !== "reminder" && kind !== "family") {
       const toRaw = $("to").value.trim();
       if (kind === "email") {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toRaw)) { toast("اكتب إيميل المستلم صح"); $("to").focus(); return; }
         task.to = toRaw.toLowerCase(); task.subject = $("subject").value.trim() || text;
+        if ($("fromSel").value === NEWF) { toast("دوس ✅ إضافة للإيميل الجديد الأول"); return; }
+        task.from = $("fromSel").value || ""; task.fromName = (senders.find((x) => x.email === task.from) || {}).name || "";
+        if (task.from) { lastFrom = task.from; LS.set("lastFrom", lastFrom); }
       } else {
         const p = normPhone(toRaw);
         if (!/^\d{8,15}$/.test(p)) { toast("اكتب رقم الواتساب صح"); $("to").focus(); return; }
         task.to = p; task.toName = $("toName").value.trim();
       }
       const voice = voiceItem();
-      task.body = kind === "whatsapp" && waMode === "voice" ? "" : $("body").value.trim();
+      task.body = kind === "whatsapp" && waMode === "voice" ? "" : ($("body").value.trim() || msgFrom(text));
       if (kind === "whatsapp" && waMode === "voice" && !voice) { toast("سجّل الرسالة الصوتية الأول 🎙️"); return; }
       if (!(kind === "whatsapp" && waMode === "voice")) { pickedFiles = pickedFiles.filter((p) => !p.voice); keptFiles = keptFiles.filter((f) => !f.voice); }
       task.files = keptFiles.slice();
@@ -882,7 +1010,7 @@
     }
     $("save").disabled = true;
     try {
-      if (kind !== "reminder" && pickedFiles.length) {
+      if (kind !== "reminder" && kind !== "family" && pickedFiles.length) {
         const total = pickedFiles.length;
         for (let i = 0; i < total; i++) {
           const p = pickedFiles[i];
@@ -895,7 +1023,7 @@
       const i = tasks.findIndex((x) => x.id === j.task.id);
       if (i >= 0) tasks[i] = j.task; else tasks.push(j.task);
       cache();
-      if (kind !== "reminder") rememberRecip(kind, task.to, task.toName);
+      if (kind !== "reminder" && kind !== "family") { rememberRecip(kind, task.to, task.toName); if (!editing) clearDraft(); }
       const wasEdit = !!editing;
       resetComposer();
       render();
@@ -946,12 +1074,17 @@
     $("mText").textContent = t.text;
     $("mMeta").textContent = (isWa ? `إلى: ${t.toName || ""} \u200E+${t.to}\n` : k === "email" ? `إلى: ${t.to}\n` : "") + fmt.format(new Date(t.due)) + (t.result ? "\n" + t.result : "");
     $("mWa").style.display = isWa ? "" : "none";
+    const isFam = k === "family";
+    $("mBig").style.display = isFam ? "none" : "flex";
+    $("mSnooze").style.display = isFam ? "none" : "";
+    $("mClose").textContent = isFam ? "تمام 👍" : "إغلاق";
+    if (isFam) $("mTitle").textContent = "👨‍👩‍👦 مناسبة عائلية";
     if (isWa) {
       const list = filesOf(t);
       const hasVoice = list.some((f) => f.voice);
-      const msg = t.body || (hasVoice ? "" : t.text);
+      const msg = t.body || (hasVoice ? "" : msgFrom(t.text));
       $("mWaMsg").textContent = (hasVoice ? "🎙️ رسالة صوتية" : msg) + (list.filter((f) => !f.voice).length ? "\n\n📎 " + list.filter((f) => !f.voice).map((f) => f.name).join("\n📎 ") : "");
-      $("mWaSend").href = `https://wa.me/${t.to}` + (msg ? `?text=${encodeURIComponent(msg)}` : "");
+      $("mWaSend").href = waLink(t.to, msg);
       $("mWaHint").textContent = list.length ? "⏳ بجهّز الملفات…" : "هيفتح الشات والرسالة مكتوبة، دوس إرسال ✈️";
       $("modalBg").classList.add("show");
       if (list.length) {
@@ -961,7 +1094,7 @@
           if (mTask !== t) return;
           const can = navigator.canShare && navigator.canShare({ files: out });
           mFiles = can ? out : null;
-          $("mWaHint").textContent = can ? `هيفتح قائمة المشاركة ← اختار واتساب ← ${t.toName || "+" + t.to} ← إرسال` : "الموبايل مش بيدعم مشاركة الملفات من هنا — هتتبعت الرسالة بس";
+          $("mWaHint").textContent = can ? `هيفتح قائمة المشاركة ← اختار ${waApp === "com.whatsapp" ? "واتساب (الشخصي)" : "واتساب بيزنس"} ← ${t.toName || "+" + t.to} ← إرسال` : "الموبايل مش بيدعم مشاركة الملفات من هنا — هتتبعت الرسالة بس";
         } catch { $("mWaHint").textContent = "⚠️ ما قدرتش أحمّل الملفات — هتتبعت الرسالة بس"; mFiles = null; }
       }
       return;
@@ -981,11 +1114,86 @@
       location.href = $("mWaSend").href;
     }
   });
+  // "ارسل لفلان الساعة 7:30 قول له مساء الخير" → "مساء الخير"
+  function msgFrom(text) {
+    const t = String(text || "").trim();
+    if (!t) return "";
+    const said = /(?:^|\s)و?(?:قوله|قولها|قولهم|قوليله|قوليلها|قوللي|قول|قل|اكتب|بلغ|بلّغ|بلغه|بلغها)(?:\s*(?:له|لها|لهم|ليه|ليها|لهن))?(?=\s)/g;
+    let m, end = -1;
+    while ((m = said.exec(t))) end = m.index + m[0].length;
+    if (end >= 0) {
+      const rest = t.slice(end).replace(/^\s*(?:إن|ان|أن|انه|إنه|انها|إنها|بأن|بان)\s+/, "").trim();
+      if (rest) return rest;
+    }
+    // "ابعت للمقاول بكرة الساعة 9 إن الصبة يوم الخميس" → after "إن"
+    if (/^(?:ارسل|أرسل|إرسل|ابعت|إبعت|ابعث|أبعث|بلغ|بلّغ)/.test(t)) {
+      const k = t.search(/\s(?:إن|ان|أن|انه|إنه|انها|إنها|بأن|بان)\s/);
+      if (k >= 0) { const rest = t.slice(k).replace(/^\s*\S+\s+/, "").trim(); if (rest) return rest; }
+    }
+    // no "قول له": drop the command, the person and the time, keep the rest
+    let r = t
+      .replace(/^(?:\s*(?:من فضلك|لو سمحت))?\s*(?:ارسل|أرسل|إرسل|ابعت|إبعت|ابعث|أبعث)\s*(?:رساله|رسالة|مسج|رسايل)?\s*(?:(?:إلى|الى|ل)\s*(?:(?:ابو|أبو|ام|أم|عم|خال)\s+)?\S+|للرقم\s*(?:ده|هذا)?)?/, "")
+      .replace(/(?:^|\s)(?:يوم\s+)?(?:بعد\s+)?(?:بكره|بكرة|بكرا|النهارده|اليوم|الليله|الليلة)(?=\s|$)/g, " ")
+      .replace(/(?:^|\s)يوم\s+\S+(?=\s|$)/g, " ")
+      .replace(/(?:^|\s)بعد\s+\S+(?:\s+(?:ساعه|ساعة|ساعات|دقيقه|دقيقة|دقايق|دقائق))?(?=\s|$)/g, " ")
+      .replace(/(?:^|\s)(?:الساعه|الساعة|ساعه|ساعة)\s*[\d٠-٩:.]+\S*(?:\s*و\s*(?:نص|ربع|ثلث|تلت))?(?:\s*(?:مساء|مساءً|مسا|صباحا|صباحاً|الصبح|الصباح|بالليل|العصر|الظهر|المغرب|ص|م))?(?=\s|$)/g, " ")
+      .replace(/\s+/g, " ").trim();
+    return r || t;
+  }
+
+  // ---------- which WhatsApp opens (personal by default) ----------
+  let waApp = LS.get("waApp", "com.whatsapp");
+  function showWaApp() { document.querySelectorAll("#waAppRow button").forEach((b) => b.classList.toggle("on", b.dataset.wa === waApp)); }
+  document.querySelectorAll("#waAppRow button").forEach((b) => (b.onclick = () => { waApp = b.dataset.wa; LS.set("waApp", waApp); showWaApp(); toast(waApp === "com.whatsapp" ? "💬 هيفتح الواتساب الشخصي" : "💼 هيفتح واتساب بيزنس"); }));
+  showWaApp();
+  function waLink(to, msg) {
+    const web = `https://wa.me/${to}` + (msg ? `?text=${encodeURIComponent(msg)}` : "");
+    if (!/Android/i.test(navigator.userAgent)) return web;
+    // Android: open exactly the chosen app; falls back to wa.me if it isn't installed
+    return `intent://send/?phone=${to}` + (msg ? `&text=${encodeURIComponent(msg)}` : "") +
+      `#Intent;scheme=whatsapp;package=${waApp};S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  }
+
+  // ---------- "لم يتم" → ask for a new time ----------
+  let reTask = null;
+  function askReschedule(t) {
+    reTask = t;
+    $("reText").textContent = t.text;
+    $("reDue").value = toLocalInput(defaultDue());
+    $("reBg").classList.add("show");
+  }
+  async function reschedule(t, due) {
+    try {
+      const j = await post("/tasks", { task: { ...t, due, status: "pending" } });
+      const i = tasks.findIndex((x) => x.id === t.id); if (i >= 0) tasks[i] = j.task; else tasks.push(j.task);
+      alerted.delete(t.id); cache(); render();
+      toast("🔔 هفكرك " + fmt.format(new Date(due)), 3500);
+    } catch (e) { toast("⚠️ ما اتحفظش: " + e.message); }
+  }
+  const closeRe = () => { $("reBg").classList.remove("show"); reTask = null; };
+  document.querySelectorAll("#reBg [data-re]").forEach((b) => (b.onclick = () => {
+    const t = reTask; if (!t) return;
+    const q = b.dataset.re, d = new Date();
+    if (q === "60" || q === "180") d.setTime(Date.now() + Number(q) * 60000);
+    else { d.setDate(d.getDate() + 1); d.setHours(q === "t7" ? 7 : 9, 0, 0, 0); }
+    d.setSeconds(0, 0);
+    closeRe(); reschedule(t, d.getTime());
+  }));
+  $("reSave").onclick = () => {
+    const t = reTask; if (!t) return;
+    const due = fromLocalInput($("reDue").value);
+    if (isNaN(due) || due < Date.now() - 60000) { toast("اختار ميعاد جاي"); return; }
+    closeRe(); reschedule(t, due);
+  };
+  $("reKeep").onclick = () => { const t = reTask; closeRe(); if (t) setStatus(t.id, "notdone"); };
+  $("reClose").onclick = closeRe;
+  $("reBg").onclick = (e) => { if (e.target === $("reBg")) closeRe(); };
+
   const closeModal = () => { $("modalBg").classList.remove("show"); mTask = null; mFiles = null; };
   $("mClose").onclick = closeModal;
   $("modalBg").onclick = (e) => { if (e.target === $("modalBg")) closeModal(); };
   $("mDone").onclick = () => { const id = mTask.id; closeModal(); setStatus(id, "done"); };
-  $("mNot").onclick = () => { const id = mTask.id; closeModal(); setStatus(id, "notdone"); };
+  $("mNot").onclick = () => { const t = mTask; closeModal(); askReschedule(t); };
   $("mSnooze").onclick = () => { const id = mTask.id; closeModal(); setStatus(id, "pending", 60); };
 
   // While the app is open: ring + show the alert in-app too.
@@ -1026,6 +1234,7 @@
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) });
       await post("/subscribe", { sub: sub.toJSON() });
+      try { (reg.active || navigator.serviceWorker.controller)?.postMessage({ type: "uid", uid }); } catch {}
       updatePushUI(true);
       if (!silent) toast("🔔 التنبيهات اتفعلت");
       return true;
@@ -1042,6 +1251,23 @@
     } catch { toast("⚠️ مفيش اتصال"); }
   };
 
+  // ---------- health: are reminders really reaching the phone? ----------
+  function ago(ms) { const m = Math.round(ms / 60000); return m < 1 ? "دلوقتي" : m < 60 ? `من ${m} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; }
+  async function checkHealth() {
+    try {
+      const h = await post("/health", {});
+      const srvOk = h.hb && h.now - h.hb < 5 * 60000;
+      $("srvState").textContent = !h.hb ? "لسه ما اشتغلش ⚠️" : srvOk ? "شغال ✅" : `واقف ${ago(h.now - h.hb)} ❌`;
+      $("lastPushState").textContent = h.lastOk ? ago(h.now - h.lastOk) : "—";
+      let warn = "";
+      if (h.hb && !srvOk) warn = "⚠️ المنبّه على السيرفر واقف — التنبيهات مش هتوصل. افتح Netlify ← Logs ← Functions ← remind";
+      else if (!h.subs || (h.lastErr && (!h.lastOk || h.lastErrAt > h.lastOk))) warn = h.lastErr === "failed" ? "⚠️ آخر تنبيه ما وصلش للموبايل — دوس «تفعيل التنبيهات» تاني" : "⚠️ الموبايل مش متسجّل للتنبيهات — دوس «تفعيل التنبيهات»";
+      let b = $("healthBanner");
+      if (!b) { b = document.createElement("div"); b.id = "healthBanner"; b.style.cssText = "background:#fde8e8;color:#9b1c1c;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;display:none;cursor:pointer"; b.onclick = () => enablePush(false).then(checkHealth); const w = document.querySelector(".wrap"); w && w.prepend(b); }
+      b.textContent = warn; b.style.display = warn ? "block" : "none";
+    } catch {}
+  }
+
   // ---------- restore account ----------
   $("uidSet").onclick = () => {
     const v = $("uidInput").value.trim();
@@ -1057,10 +1283,11 @@
 
   // ---------- service worker ----------
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js").then(() => { if ("Notification" in window && Notification.permission === "granted") enablePush(true); }).catch(() => {});
+    navigator.serviceWorker.register("/sw.js").then(async () => { if ("Notification" in window && Notification.permission === "granted") await enablePush(true); checkHealth(); }).catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkHealth(); });
     navigator.serviceWorker.addEventListener("message", (e) => {
       if (e.data?.type === "refresh" || e.data?.type === "pushed") load();
-      if (e.data?.type === "open") load().then(() => { const t = tasks.find((x) => x.id === e.data.id); if (t) { alerted.add(t.id); openModal(t); } });
+      if (e.data?.type === "open") load().then(() => { const t = tasks.find((x) => x.id === e.data.id); if (t) { alerted.add(t.id); if (e.data.re) askReschedule(t); else openModal(t); } });
     });
   }
 
@@ -1077,14 +1304,126 @@
   }
   document.querySelectorAll(".nav button").forEach((b) => (b.onclick = () => showView(b.dataset.v)));
 
+  // ---------- draft: email / WhatsApp being prepared (files collected over several shares) ----------
+  const DRAFT_CACHE = "draft-files";
+  async function saveDraftFiles() {
+    if (!("caches" in window) || editing) return;
+    try {
+      await caches.delete(DRAFT_CACHE);
+      const c = await caches.open(DRAFT_CACHE);
+      let i = 0;
+      for (const p of pickedFiles) {
+        await c.put(`/draft/${i++}`, new Response(p.file, { headers: { "content-type": p.file.type || "application/octet-stream", "x-name": encodeURIComponent(p.file.name), "x-voice": p.voice ? "1" : "0" } }));
+      }
+    } catch {}
+    saveDraftFields();
+  }
+  async function loadDraftFiles() {
+    const out = [];
+    try {
+      const c = await caches.open(DRAFT_CACHE);
+      const keys = (await c.keys()).sort((a, b) => Number(a.url.split("/").pop()) - Number(b.url.split("/").pop()));
+      for (const k of keys) {
+        const r = await c.match(k); const b = await r.blob();
+        out.push({ file: new File([b], decodeURIComponent(r.headers.get("x-name") || "file"), { type: r.headers.get("content-type") || b.type }), voice: r.headers.get("x-voice") === "1" });
+      }
+    } catch {}
+    return out;
+  }
+  function saveDraftFields() {
+    if (editing || kind === "reminder") return;
+    LS.set("draft", { kind, text: $("text").value, to: $("to").value, toName: $("toName").value, subject: $("subject").value, body: $("body").value, from: $("fromSel").value, mode: waMode, n: pickedFiles.length });
+    showDraftBar();
+  }
+  function getDraft() { const d = LS.get("draft", null); return d && (d.n > 0 || d.text || d.to || d.body || d.subject) ? d : null; }
+  async function clearDraft() { LS.set("draft", null); try { await caches.delete(DRAFT_CACHE); } catch {} showDraftBar(); }
+  async function restoreDraft(d) {
+    setKind(d.kind);
+    $("text").value = d.text || ""; $("to").value = d.to || ""; $("toName").value = d.toName || "";
+    $("subject").value = d.subject || ""; $("body").value = d.body || "";
+    if (d.kind === "email") fillFrom(d.from || "");
+    if (d.kind === "whatsapp") setWaMode(d.mode === "voice" ? "voice" : "text");
+    pickedFiles = await loadDraftFiles();
+    showFiles(); showVoice(); showDraftBar();
+  }
+  function showDraftBar() {
+    const d = getDraft();
+    const on = !!d && !editing && kind === d.kind;
+    $("draftBar").style.display = on ? "flex" : "none";
+    if (on) $("draftTxt").textContent = `📝 مسودة ${d.kind === "email" ? "إيميل" : "واتساب"} — ${pickedFiles.length} ملف مرفق. شارك ملفات تانية وهتتضاف هنا.`;
+  }
+  $("draftClear").onclick = async () => { await clearDraft(); const k = kind; resetComposer(); setKind(k); toast("🗑 المسودة اتمسحت"); };
+  ["text", "to", "toName", "subject", "body"].forEach((id) => $(id).addEventListener("input", () => saveDraftFields()));
+  $("fromSel").addEventListener("change", () => saveDraftFields());
+
+  // ---------- files shared from other apps (Share → المهام): ask what to do with them ----------
+  let sharedFiles = [];
+  async function takeShared() {
+    if (!("caches" in window)) return [];
+    const c = await caches.open("shared-in");
+    const out = [];
+    for (const k of await c.keys()) {
+      const r = await c.match(k);
+      const b = await r.blob();
+      out.push(new File([b], decodeURIComponent(r.headers.get("x-name") || "file"), { type: r.headers.get("content-type") || b.type }));
+      await c.delete(k);
+    }
+    return out;
+  }
+  async function attachShared(k) {
+    $("shareBg").classList.remove("show");
+    showView("tasks");
+    const d = getDraft();
+    resetComposer();
+    if (d && d.kind === k) await restoreDraft(d); // keep collecting into the same email / message
+    else { if (d) await clearDraft(); setKind(k); if (k === "whatsapp") setWaMode("text"); }
+    const before = pickedFiles.length;
+    let skipped = 0;
+    for (const f of sharedFiles) {
+      if (f.size > MAX_MB * 1048576 || pickedFiles.length >= 10) { skipped++; continue; }
+      pickedFiles.push({ file: f, voice: false });
+    }
+    showFiles();
+    await saveDraftFiles();
+    // ready to go almost right away; change the time if you want it later
+    const dd = new Date(Date.now() + 2 * 60000); dd.setSeconds(0, 0);
+    $("due").value = toLocalInput(dd); manualDue = true; showParsed();
+    sharedFiles = [];
+    setTimeout(() => { $("composer").scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
+    const added = pickedFiles.length - before;
+    toast((before ? `📎 اتضاف ${added} — المرفقات دلوقتي ${pickedFiles.length} ملف` : `📎 ${added} ملف اترفقوا — ${k === "email" ? "اختار من وإلى" : "اختار الشخص"}`) + (skipped ? ` (اتساب ${skipped})` : ""), 4500);
+  }
+  $("shareMail").onclick = () => attachShared("email");
+  $("shareWa").onclick = () => attachShared("whatsapp");
+  $("shareInv").onclick = () => { $("shareBg").classList.remove("show"); showView("inv"); const f = sharedFiles; sharedFiles = []; window.APP.invoiceFiles && window.APP.invoiceFiles(f); };
+  $("shareCancel").onclick = () => { $("shareBg").classList.remove("show"); sharedFiles = []; };
+  window.addEventListener("load", async () => {
+    if (!new URLSearchParams(location.search).get("shared")) {
+      const d = getDraft();
+      if (d && !new URLSearchParams(location.search).get("task")) { await restoreDraft(d); if (pickedFiles.length) toast(`📝 رجّعتلك ${d.kind === "email" ? "الإيميل" : "رسالة الواتساب"} اللي بتجهّزها (${pickedFiles.length} ملف)`); }
+      return;
+    }
+    history.replaceState(null, "", "/");
+    try {
+      sharedFiles = await takeShared();
+      if (!sharedFiles.length) return;
+      $("shareTitle").textContent = `📥 وصلك ${sharedFiles.length} ملف — تعمل بيهم إيه؟`;
+      const d = getDraft();
+      $("shareMail").textContent = d && d.kind === "email" ? `📧 ضيفهم على الإيميل اللي بتجهّزه (فيه ${d.n} ملف)` : "📧 ابعتهم إيميل";
+      $("shareWa").textContent = d && d.kind === "whatsapp" ? `💬 ضيفهم على رسالة الواتساب (فيها ${d.n} ملف)` : "💬 ابعتهم واتساب";
+      $("shareList").textContent = sharedFiles.map((f) => "📄 " + f.name).join("\n");
+      $("shareBg").classList.add("show");
+    } catch { toast("⚠️ ما قدرتش أفتح الملفات اللي اتبعتت"); }
+  });
+
   // ---------- start ----------
   setKind("reminder");
   const sp = new URLSearchParams(location.search);
-  setTimeout(() => showView(sp.get("shared") ? "inv" : "tasks"), 0); // always opens on المهام
+  setTimeout(() => showView("tasks"), 0); // always opens on المهام
   const qTask = new URLSearchParams(location.search).get("task");
   render();
   load().then(() => {
-    if (qTask) { const t = tasks.find((x) => x.id === qTask); if (t) { alerted.add(t.id); openModal(t); } history.replaceState(null, "", "/"); }
+    if (qTask) { const t = tasks.find((x) => x.id === qTask); if (t) { alerted.add(t.id); if (sp.get("re")) askReschedule(t); else openModal(t); } history.replaceState(null, "", "/"); }
   });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
 })();

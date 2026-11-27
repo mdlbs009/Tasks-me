@@ -35,9 +35,7 @@
         {
           "name": "files",
           "accept": [
-            "image/*",
-            "application/pdf",
-            ".pdf"
+            "*/*"
           ]
         }
       ]

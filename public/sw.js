@@ -1,4 +1,4 @@
-const CACHE = "tasks-v4";
+const CACHE = "tasks-v9";
 const SHELL = ["/", "/index.html", "/parse.js", "/invoices.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -8,7 +8,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("tasks-v") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
@@ -68,7 +68,10 @@ self.addEventListener("push", (e) => {
           { action: "notdone", title: "❌ لم يتم" },
         ]
       : isWa
-      ? [{ action: "open", title: "📤 ابعت الآن" }]
+      ? [
+          { action: "open", title: "📤 ابعت الآن" },
+          { action: "done", title: "✅ تم" },
+        ]
       : [],
   };
   e.waitUntil(
@@ -85,7 +88,16 @@ self.addEventListener("notificationclick", (e) => {
   const tellClients = () =>
     self.clients.matchAll({ type: "window" }).then((cs) => cs.forEach((c) => c.postMessage({ type: "refresh" })));
 
-  if ((e.action === "done" || e.action === "notdone") && data.id && data.uid) {
+  if (e.action === "notdone" && data.id) {
+    e.waitUntil(
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+        for (const c of cs) if ("focus" in c) { c.postMessage({ type: "open", id: data.id, re: true }); return c.focus(); }
+        return self.clients.openWindow("/?task=" + encodeURIComponent(data.id) + "&re=1");
+      })
+    );
+    return;
+  }
+  if (e.action === "done" && data.id && data.uid) {
     e.waitUntil(
       fetch("/api/status", {
         method: "POST",
@@ -98,7 +110,7 @@ self.addEventListener("notificationclick", (e) => {
     return;
   }
 
-  const target = data.id && (data.type === "task" || data.type === "whatsapp") ? "/?task=" + encodeURIComponent(data.id) : "/";
+  const target = data.id && (data.type === "task" || data.type === "whatsapp" || data.type === "family") ? "/?task=" + encodeURIComponent(data.id) : "/";
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
       for (const c of cs) {
@@ -110,4 +122,27 @@ self.addEventListener("notificationclick", (e) => {
       return self.clients.openWindow(target);
     })
   );
+});
+
+// ---- keep notifications alive: if Chrome renews the push subscription, register the new one right away ----
+const META = "meta";
+async function getUid() {
+  try { const r = await (await caches.open(META)).match("/__uid"); return r ? await r.text() : ""; } catch { return ""; }
+}
+self.addEventListener("message", (e) => {
+  if (e.data?.type === "uid" && e.data.uid) e.waitUntil(caches.open(META).then((c) => c.put("/__uid", new Response(e.data.uid))));
+});
+self.addEventListener("pushsubscriptionchange", (e) => {
+  e.waitUntil((async () => {
+    const uid = await getUid();
+    if (!uid) return;
+    let sub = e.newSubscription;
+    if (!sub) {
+      const { publicKey } = await (await fetch("/api/vapid")).json();
+      const p = "=".repeat((4 - (publicKey.length % 4)) % 4);
+      const raw = atob((publicKey + p).replace(/-/g, "+").replace(/_/g, "/"));
+      sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from([...raw].map((c) => c.charCodeAt(0))) });
+    }
+    await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ uid, sub: sub.toJSON() }) });
+  })());
 });

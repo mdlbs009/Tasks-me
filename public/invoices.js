@@ -554,21 +554,6 @@
   A.onInvoicesShown = load;
   render();
 
-  // ---- files shared into the app (WhatsApp → Share → المهام) ----
-  (async () => {
-    if (!new URLSearchParams(location.search).get("shared") || !("caches" in window)) return;
-    history.replaceState(null, "", "/");
-    try {
-      const c = await caches.open("shared-in");
-      const keys = await c.keys();
-      const got = [];
-      for (const k of keys) {
-        const r = await c.match(k);
-        const b = await r.blob();
-        got.push(new File([b], decodeURIComponent(r.headers.get("x-name") || "file"), { type: r.headers.get("content-type") || b.type }));
-        await c.delete(k);
-      }
-      if (got.length) { toast(`📥 وصل ${got.length} ملف — بقرأهم`); await load(); handleFiles(got); }
-    } catch (e) { toast("⚠️ ما قدرتش أفتح الملفات اللي اتبعتت"); }
-  })();
+  // files shared into the app and sent to "فواتير" (the chooser lives in index.html)
+  A.invoiceFiles = async (files) => { await load(); handleFiles(files); };
 })();
